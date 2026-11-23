@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- Metatags PWA (Permitem instalar o app na tela inicial do celular) -->
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="description" content="Aplicativo PWA Mobile-First desenvolvido no curso de Desenvolvimento de Apps do IFAP." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>Meu App IFAP — Catálogo Mobile</title>
+
+  <!-- Manifesto PWA e Ícone do Aplicativo -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+
+  <!-- Tailwind CSS via CDN (Zero Build: funciona sem instalar Node.js) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons via CDN (Ícones modernos e leves) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Folha de estilos personalizada (Tema Global e animações) -->
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="antialiased text-slate-800">
+
+  <!-- Container Principal Mobile-First:
+       No desktop fica centralizado simulando um smartphone; no celular ocupa 100% da tela -->
+  <div class="app-container max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl flex flex-col relative">
+
+    <!-- =====================================================================
+         === TELA DE AUTENTICAÇÃO (LOGIN E CADASTRO DE CONTA) ===
+         Equivalente às páginas de Login / Create Account do FlutterFlow.
+         Exibida automaticamente quando não há usuário logado no localStorage.
+         ===================================================================== -->
+    <section
+      id="tela-auth"
+      aria-label="Autenticação de usuário"
+      class="flex-1 flex flex-col justify-center px-5 py-8 animar-entrada"
+    >
+      <!-- Identidade Visual do App -->
+      <div class="text-center mb-6">
+        <img
+          src="./assets/icon.svg"
+          alt="Logo do Aplicativo"
+          class="w-16 h-16 mx-auto mb-3 rounded-2xl shadow-md"
+        />
+        <h1 class="text-2xl font-extrabold text-slate-800">Meu App IFAP</h1>
+        <p class="text-xs text-slate-500 mt-1">
+          Entre ou crie sua conta para acessar seu perfil e seus itens
+        </p>
+      </div>
+
+      <!-- Cartão de Login / Criar Conta -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+        <!-- Abas de alternância Entrar / Criar Conta -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-5">
+          <button
+            type="button"
+            id="tab-login"
+            onclick="alternarAbaAuth('login')"
+            class="py-2 rounded-xl text-xs font-bold bg-white text-tema-primario shadow-sm transition-all"
+          >
+            Entrar
+          </button>
+          <button
+            type="button"
+            id="tab-registro"
+            onclick="alternarAbaAuth('registro')"
+            class="py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition-all"
+          >
+            Criar Conta
+          </button>
+        </div>
+
+        <!-- Formulário de Login -->
+        <form id="form-login" class="space-y-4" novalidate>
+          <div>
+            <label for="LoginEmail" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              E-mail
+            </label>
+            <input
+              type="email"
+              id="LoginEmail"
+              required
+              placeholder="aluno@ifap.edu.br"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <div>
+            <label for="LoginSenha" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Senha
+            </label>
+            <input
+              type="password"
+              id="LoginSenha"
+              required
+              placeholder="••••••"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Entrar no Aplicativo
+          </button>
+
+          <!-- Dica de conta de demonstração para testes rápidos em sala -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-center">
+            <p class="text-[11px] text-slate-500">
+              <strong class="text-slate-700">Conta de teste:</strong>
+              <code>aluno@ifap.edu.br</code> • Senha: <code>123456</code>
+            </p>
+          </div>
+        </form>
+
+        <!-- Formulário de Cadastro de Novo Usuário -->
+        <form id="form-registro" class="space-y-3.5 hidden" novalidate>
+          <div>
+            <label for="RegistroNome" class="block text-sm font-semibold text-slate-700 mb-1">
+              Nome Completo <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="RegistroNome"
+              required
+              maxlength="60"
+              placeholder="Ex.: Maria Silva"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <div>
+            <label for="RegistroEmail" class="block text-sm font-semibold text-slate-700 mb-1">
+              E-mail <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="email"
+              id="RegistroEmail"
+              required
+              maxlength="80"
+              placeholder="seuemail@exemplo.com"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <div>
+            <label for="RegistroSenha" class="block text-sm font-semibold text-slate-700 mb-1">
+              Senha <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="password"
+              id="RegistroSenha"
+              required
+              minlength="4"
+              maxlength="40"
+              placeholder="Mínimo de 4 caracteres"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <div>
+            <label for="RegistroBio" class="block text-sm font-semibold text-slate-700 mb-1">
+              Sobre você / Turma <span class="text-xs font-normal text-slate-400">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="RegistroBio"
+              maxlength="120"
+              placeholder="Ex.: Estudante do Curso de Apps • IFAP"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <div>
+            <label for="RegistroFoto" class="block text-sm font-semibold text-slate-700 mb-1">
+              Link da Foto de Perfil <span class="text-xs font-normal text-slate-400">(opcional)</span>
+            </label>
+            <input
+              type="url"
+              id="RegistroFoto"
+              placeholder="https://exemplo.com/minha-foto.jpg"
+              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2 mt-1"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Criar Conta e Entrar
+          </button>
+        </form>
+      </div>
+
+      <p class="text-[11px] text-center text-slate-400 mt-5 px-4">
+        Modo didático: contas e dados ficam salvos localmente no navegador deste dispositivo.
+      </p>
+    </section>
+
+    <!-- =====================================================================
+         === ÁREA LOGADA DO APLICATIVO ===
+         Só fica visível após o usuário fazer login ou criar conta
+         ===================================================================== -->
+    <div id="app-logado" class="hidden flex-1 flex flex-col">
+
+      <!-- ===================================================================
+           === CABEÇALHO (APPBAR) ===
+           DICA PARA O ALUNO: Edite o título (h1) abaixo para colocar o nome
+           do seu próprio aplicativo!
+           =================================================================== -->
+      <header class="bg-tema-primario text-white px-5 pt-6 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img
+              src="./assets/icon.svg"
+              alt="Logo do Aplicativo"
+              class="w-10 h-10 rounded-xl bg-white/15 p-1 shadow-sm shrink-0"
+            />
+            <div class="min-w-0">
+              <h1 class="text-lg font-bold leading-tight truncate">Meu App IFAP</h1>
+              <p id="saudacao-usuario" class="text-xs text-white/80 truncate">
+                Catálogo Mobile • Turma de Apps
+              </p>
+            </div>
+          </div>
+
+          <!-- Badge dinâmico com a quantidade total de itens cadastrados -->
+          <div
+            class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shrink-0"
+            title="Total de itens cadastrados"
+          >
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            <span id="contador-itens">0 itens</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Área principal de conteúdo (com espaço extra embaixo por causa da Bottom NavBar fixa) -->
+      <main class="flex-1 px-4 pt-5 pb-24">
+
+        <!-- =================================================================
+             === TELA HOME (LISTAGEM E BUSCA) ===
+             Equivalente à Página Inicial com ListView / Generate Dynamic Children
+             ================================================================= -->
+        <section id="tela-home" aria-label="Lista de itens cadastrados">
+
+          <!-- Campo de Busca em Tempo Real -->
+          <div class="mb-4">
+            <label for="campo-busca" class="sr-only">Buscar itens</label>
+            <div class="relative">
+              <i
+                data-lucide="search"
+                class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              ></i>
+              <input
+                type="search"
+                id="campo-busca"
+                placeholder="Buscar por título ou descrição..."
+                autocomplete="off"
+                class="input-tema w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-700 placeholder-slate-400 shadow-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Cabeçalho discreto da seção -->
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              Itens Cadastrados
+            </h2>
+            <span id="status-filtro" class="text-xs text-slate-400 hidden"></span>
+          </div>
+
+          <!-- Container da Lista Dinâmica (os CardItem são injetados aqui pelo app.js) -->
+          <div id="lista-itens" class="space-y-3"></div>
+
+          <!-- Bloco de Estado Vazio (exibido automaticamente quando não há itens) -->
+          <div
+            id="estado-vazio"
+            class="hidden text-center bg-white border border-dashed border-slate-300 rounded-3xl p-8 mt-4 shadow-sm animar-entrada"
+          >
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-tema-primario">
+              <i data-lucide="inbox" class="w-8 h-8"></i>
+            </div>
+            <h3 id="estado-vazio-titulo" class="text-base font-bold text-slate-700 mb-1">
+              Nenhum item cadastrado ainda
+            </h3>
+            <p id="estado-vazio-texto" class="text-sm text-slate-500 mb-5">
+              Comece adicionando o primeiro registro para vê-lo aparecer nesta lista.
+            </p>
+            <button
+              type="button"
+              id="btn-atalho-cadastro"
+              onclick="mostrarTela('cadastro')"
+              class="btn-tema inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Cadastrar Primeiro Item
+            </button>
+          </div>
+
+        </section>
+
+        <!-- =================================================================
+             === TELA DE CADASTRO (FORMULÁRIO) ===
+             Equivalente à Página de Novo Registro com Update App State (Add to List)
+             DICA PARA O ALUNO: Adapte os textos dos <label> e placeholder abaixo
+             para o nicho do seu aplicativo (ex.: Prato, Serviço, Evento, Livro).
+             ================================================================= -->
+        <section id="tela-cadastro" class="hidden animar-entrada" aria-label="Formulário de cadastro">
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-2.5 mb-5">
+              <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-tema-primario">
+                <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-800">Novo Cadastro</h2>
+                <p class="text-xs text-slate-500">Preencha os dados para salvar no aplicativo</p>
+              </div>
+            </div>
+
+            <form id="form-cadastro" class="space-y-4" novalidate>
+              <!-- Campo 1: Título (Obrigatório) -->
+              <div>
+                <label for="CampoTitulo" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Título <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="CampoTitulo"
+                  name="CampoTitulo"
+                  required
+                  maxlength="80"
+                  placeholder="Ex.: Açaí Médio com Tapioca"
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                />
+              </div>
+
+              <!-- Campo 2: Descrição (Obrigatório) -->
+              <div>
+                <label for="CampoDescricao" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Descrição <span class="text-rose-500">*</span>
+                </label>
+                <textarea
+                  id="CampoDescricao"
+                  name="CampoDescricao"
+                  required
+                  rows="3"
+                  maxlength="300"
+                  placeholder="Descreva os detalhes, diferenciais ou informações importantes..."
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 resize-none"
+                ></textarea>
+              </div>
+
+              <!-- Campo 3: Preço ou Informação de Destaque (Opcional) -->
+              <div>
+                <label for="CampoPreco" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Preço ou Destaque
+                </label>
+                <input
+                  type="text"
+                  id="CampoPreco"
+                  name="CampoPreco"
+                  maxlength="40"
+                  placeholder="Ex.: R$ 25,00 ou Seg a Sex • 08h às 18h"
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                />
+              </div>
+
+              <!-- Campo 4: URL da Imagem (Opcional) -->
+              <div>
+                <label for="CampoImagem" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Link da Imagem <span class="text-xs font-normal text-slate-400">(opcional)</span>
+                </label>
+                <input
+                  type="url"
+                  id="CampoImagem"
+                  name="CampoImagem"
+                  placeholder="https://exemplo.com/foto.jpg"
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Se ficar vazio ou o link falhar, o ícone padrão do app será exibido automaticamente.
+                </p>
+              </div>
+
+              <!-- Botões de Ação do Formulário -->
+              <div class="pt-2 flex flex-col gap-2.5">
+                <button
+                  type="submit"
+                  class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2"
+                >
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  Cadastrar
+                </button>
+
+                <button
+                  type="button"
+                  onclick="mostrarTela('home')"
+                  class="w-full py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                >
+                  Cancelar / Voltar
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             === TELA DE PERFIL DO USUÁRIO ===
+             Equivalente à Página de Perfil exibindo Authenticated User no FlutterFlow
+             ================================================================= -->
+        <section id="tela-perfil" class="hidden animar-entrada space-y-4" aria-label="Perfil do usuário">
+          <!-- Cartão de resumo do perfil -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 text-center">
+            <img
+              id="perfil-foto"
+              src="./assets/icon.svg"
+              alt="Foto de perfil"
+              class="w-20 h-20 mx-auto rounded-full object-cover border-4 border-purple-100 bg-slate-100 shadow-sm mb-3"
+            />
+            <h2 id="perfil-nome" class="text-lg font-bold text-slate-800"></h2>
+            <p id="perfil-email" class="text-xs text-slate-500 mb-2"></p>
+            <p id="perfil-bio" class="text-sm text-slate-600 bg-slate-50 rounded-2xl px-4 py-2.5 mb-3"></p>
+
+            <div class="flex items-center justify-center gap-4 text-xs text-slate-400 pt-2 border-t border-slate-100">
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                <span id="perfil-data"></span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-tema-primario font-semibold">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span id="perfil-total-itens">0 itens no app</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Formulário para editar os dados do próprio perfil -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+            <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i data-lucide="user-pen" class="w-4 h-4 text-tema-primario"></i>
+              Editar Meus Dados
+            </h3>
+
+            <form id="form-perfil" class="space-y-3.5" novalidate>
+              <div>
+                <label for="PerfilNome" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Nome Completo
+                </label>
+                <input
+                  type="text"
+                  id="PerfilNome"
+                  required
+                  maxlength="60"
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label for="PerfilBio" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Sobre você / Turma
+                </label>
+                <input
+                  type="text"
+                  id="PerfilBio"
+                  maxlength="120"
+                  placeholder="Conte um pouco sobre você..."
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label for="PerfilFoto" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Link da Foto de Perfil
+                </label>
+                <input
+                  type="url"
+                  id="PerfilFoto"
+                  placeholder="https://exemplo.com/minha-foto.jpg"
+                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="btn-tema w-full py-2.5 rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Salvar Alterações
+              </button>
+            </form>
+          </div>
+
+          <!-- Botão de Logout (Sair da Conta) -->
+          <button
+            type="button"
+            onclick="fazerLogout()"
+            class="w-full py-3 rounded-2xl text-sm font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sair da Conta
+          </button>
+        </section>
+
+      </main>
+
+      <!-- ===================================================================
+           === BARRA DE NAVEGAÇÃO INFERIOR (BOTTOM NAVBAR FIXA) ===
+           =================================================================== -->
+      <nav
+        aria-label="Navegação principal"
+        class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 flex items-center justify-around z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+      >
+        <button
+          type="button"
+          id="nav-home"
+          onclick="mostrarTela('home')"
+          class="nav-ativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+          aria-current="page"
+        >
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-xs">Início</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-cadastro"
+          onclick="mostrarTela('cadastro')"
+          class="nav-inativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+        >
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span class="text-xs">+ Novo</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-perfil"
+          onclick="mostrarTela('perfil')"
+          class="nav-inativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+        >
+          <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+          <span class="text-xs">Perfil</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- =====================================================================
+         === MODAL DE DETALHES DO ITEM ===
+         Abre ao tocar em qualquer card da lista ou no botão "Ver Mais"
+         ===================================================================== -->
+    <div
+      id="modal-detalhes"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detalhe-titulo"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
+    >
+      <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animar-modal">
+        <!-- Imagem ampliada com fallback automático -->
+        <div class="relative h-52 bg-slate-100">
+          <img
+            id="detalhe-imagem"
+            src="./assets/icon.svg"
+            alt="Imagem do item"
+            class="w-full h-full object-cover"
+          />
+          <button
+            type="button"
+            onclick="fecharDetalhes()"
+            aria-label="Fechar detalhes"
+            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/60 text-white flex items-center justify-center hover:bg-slate-900/80 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Informações completas do item -->
+        <div class="p-5">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <h3 id="detalhe-titulo" class="text-lg font-bold text-slate-800 leading-snug"></h3>
+            <span
+              id="detalhe-preco"
+              class="text-tema-secundario bg-emerald-50 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"
+            ></span>
+          </div>
+
+          <p id="detalhe-descricao" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-4"></p>
+
+          <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-5 pb-4 border-b border-slate-100">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span>Cadastrado em: <strong id="detalhe-data" class="font-medium text-slate-500"></strong></span>
+          </div>
+
+          <!-- Botões de ação do Modal -->
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="btn-excluir-detalhe"
+              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              Excluir Item
+            </button>
+
+            <button
+              type="button"
+              onclick="fecharDetalhes()"
+              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         === SNACKBAR / TOAST (NOTIFICAÇÃO FLUTUANTE) ===
+         Equivalente à ação "Show Snack Bar" do FlutterFlow
+         ===================================================================== -->
+    <div
+      id="snackbar"
+      role="status"
+      aria-live="polite"
+      class="snackbar-oculto fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 transition-all duration-300"
+    >
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="snackbar-texto">Operação concluída!</span>
+    </div>
+
+  </div>
+
+  <!-- Lógica principal do aplicativo (JavaScript Vanilla ES6+) -->
+  <script src="./app.js"></script>
+</body>
+</html>
