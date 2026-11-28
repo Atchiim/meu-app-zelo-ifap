@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!-- Metatags PWA (Permitem instalar o app na tela inicial do celular) -->
-  <meta name="theme-color" content="#6d28d9" />
-  <meta name="description" content="Aplicativo PWA Mobile-First desenvolvido no curso de Desenvolvimento de Apps do IFAP." />
+  <meta name="theme-color" content="#5c3826" />
+  <meta name="description" content="ZELO — Conectando quem precisa com quem sabe fazer. Aplicativo PWA Mobile-First de serviços desenvolvido no IFAP." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <title>Meu App IFAP — Catálogo Mobile</title>
+  <title>ZELO — Serviços &amp; Conexão</title>
+  <!-- Ícone da guia do navegador -->
+<link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
 
   <!-- Manifesto PWA e Ícone do Aplicativo -->
   <link rel="manifest" href="./manifest.json" />
@@ -30,181 +32,215 @@
 
   <!-- Container Principal Mobile-First:
        No desktop fica centralizado simulando um smartphone; no celular ocupa 100% da tela -->
-  <div class="app-container max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl flex flex-col relative">
+  <div class="app-container max-w-md mx-auto min-h-screen shadow-2xl flex flex-col relative">
 
     <!-- =====================================================================
          === TELA DE AUTENTICAÇÃO (LOGIN E CADASTRO DE CONTA) ===
-         Equivalente às páginas de Login / Create Account do FlutterFlow.
          Exibida automaticamente quando não há usuário logado no localStorage.
+         O usuário escolhe o fluxo (Cliente ou Profissional) antes de entrar.
          ===================================================================== -->
     <section
       id="tela-auth"
       aria-label="Autenticação de usuário"
-      class="flex-1 flex flex-col justify-center px-5 py-8 animar-entrada"
+      class="flex-1 flex flex-col justify-center px-6 py-8 animar-entrada"
     >
       <!-- Identidade Visual do App -->
-      <div class="text-center mb-6">
-        <img
-          src="./assets/icon.svg"
-          alt="Logo do Aplicativo"
-          class="w-16 h-16 mx-auto mb-3 rounded-2xl shadow-md"
-        />
-        <h1 class="text-2xl font-extrabold text-slate-800">Meu App IFAP</h1>
-        <p class="text-xs text-slate-500 mt-1">
-          Entre ou crie sua conta para acessar seu perfil e seus itens
-        </p>
+     <div class="text-center mb-5">
+  <!-- Logo Grande no Topo -->
+  <div class="w-24 h-24 mx-auto mb-2 flex items-center justify-center">
+    <img src="./assets/icon.svg" alt="Logo ZELO" class="w-full h-full object-contain" />
+  </div>
+
+  <!-- Nome da Marca e Subtítulo -->
+  <h1 class="text-4xl font-extrabold tracking-wide text-tema-primario">ZELO</h1>
+  <p class="text-sm text-tema-primario mt-1 leading-snug">
+    Conectando quem precisa<br />com quem sabe fazer
+  </p>
+</div>
+
+      <!-- Seleção do fluxo inicial (vale para Entrar e para Criar Conta) -->
+      <h2 id="titulo-fluxo" class="text-center text-base font-bold text-tema-primario mb-3">
+        Como deseja acessar hoje?
+      </h2>
+      <div role="radiogroup" aria-labelledby="titulo-fluxo" class="grid grid-cols-2 gap-3 mb-5">
+        <button
+          type="button"
+          id="fluxo-cliente"
+          role="radio"
+          aria-checked="true"
+          onclick="selecionarFluxo('cliente')"
+          class="card-fluxo card-fluxo-ativo"
+        >
+          <i data-lucide="search" class="w-7 h-7"></i>
+          <span class="text-sm font-bold">Quero Contratar</span>
+          <span class="text-xs opacity-90">Cliente</span>
+        </button>
+        <button
+          type="button"
+          id="fluxo-prestador"
+          role="radio"
+          aria-checked="false"
+          onclick="selecionarFluxo('prestador')"
+          class="card-fluxo"
+        >
+          <i data-lucide="briefcase" class="w-7 h-7"></i>
+          <span class="text-sm font-bold">Quero Trabalhar</span>
+          <span class="text-xs opacity-90">Profissional</span>
+        </button>
       </div>
 
-      <!-- Cartão de Login / Criar Conta -->
-      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
-        <!-- Abas de alternância Entrar / Criar Conta -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-5">
-          <button
-            type="button"
-            id="tab-login"
-            onclick="alternarAbaAuth('login')"
-            class="py-2 rounded-xl text-xs font-bold bg-white text-tema-primario shadow-sm transition-all"
-          >
-            Entrar
-          </button>
-          <button
-            type="button"
-            id="tab-registro"
-            onclick="alternarAbaAuth('registro')"
-            class="py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition-all"
-          >
-            Criar Conta
-          </button>
-        </div>
-
-        <!-- Formulário de Login -->
-        <form id="form-login" class="space-y-4" novalidate>
-          <div>
-            <label for="LoginEmail" class="block text-sm font-semibold text-slate-700 mb-1.5">
-              E-mail
-            </label>
+      <!-- Formulário de Login -->
+      <form id="form-login" class="space-y-4" novalidate>
+        <div>
+          <label for="LoginEmail" class="block text-sm font-semibold text-tema-primario mb-1.5">
+            E-mail
+          </label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input
               type="email"
               id="LoginEmail"
               required
-              placeholder="aluno@ifap.edu.br"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+              autocomplete="username"
+              placeholder="exemplo@zelo.com"
+              class="input-tema campo w-full rounded-xl pl-10 pr-3.5 py-3 text-sm"
             />
           </div>
+        </div>
 
-          <div>
-            <label for="LoginSenha" class="block text-sm font-semibold text-slate-700 mb-1.5">
-              Senha
-            </label>
-            <input
-              type="password"
-              id="LoginSenha"
-              required
-              placeholder="••••••"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
+        <div>
+          <label for="LoginSenha" class="block text-sm font-semibold text-tema-primario mb-1.5">
+            Senha
+          </label>
+          <input
+            type="password"
+            id="LoginSenha"
+            required
+            autocomplete="current-password"
+            placeholder="••••••"
+            class="input-tema campo w-full rounded-xl px-3.5 py-3 text-sm"
+          />
+          <div class="text-right mt-1.5">
+            <button type="button" onclick="avisarSenhaEsquecida()" class="text-xs font-semibold text-tema-secundario">
+              Esqueceu a senha?
+            </button>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2"
-          >
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            Entrar no Aplicativo
-          </button>
+        <button
+          type="submit"
+          class="btn-destaque w-full py-3 rounded-full text-sm font-bold shadow-md flex items-center justify-center gap-2"
+        >
+          Entrar no Aplicativo
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+        </button>
+      </form>
 
-          <!-- Dica de conta de demonstração para testes rápidos em sala -->
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-center">
-            <p class="text-[11px] text-slate-500">
-              <strong class="text-slate-700">Conta de teste:</strong>
-              <code>aluno@ifap.edu.br</code> • Senha: <code>123456</code>
-            </p>
-          </div>
-        </form>
+      <!-- Formulário de Cadastro de Novo Usuário (uma conta serve para os dois fluxos) -->
+      <form id="form-registro" class="space-y-3.5 hidden" novalidate>
+        <div>
+          <label for="RegistroNome" class="block text-sm font-semibold text-tema-primario mb-1">
+            Nome Completo <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="RegistroNome"
+            required
+            maxlength="60"
+            placeholder="Ex.: Maria Silva"
+            class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
 
-        <!-- Formulário de Cadastro de Novo Usuário -->
-        <form id="form-registro" class="space-y-3.5 hidden" novalidate>
-          <div>
-            <label for="RegistroNome" class="block text-sm font-semibold text-slate-700 mb-1">
-              Nome Completo <span class="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              id="RegistroNome"
-              required
-              maxlength="60"
-              placeholder="Ex.: Maria Silva"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
-          </div>
+        <div>
+          <label for="RegistroEmail" class="block text-sm font-semibold text-tema-primario mb-1">
+            E-mail <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="email"
+            id="RegistroEmail"
+            required
+            maxlength="80"
+            placeholder="seuemail@exemplo.com"
+            class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
 
-          <div>
-            <label for="RegistroEmail" class="block text-sm font-semibold text-slate-700 mb-1">
-              E-mail <span class="text-rose-500">*</span>
-            </label>
-            <input
-              type="email"
-              id="RegistroEmail"
-              required
-              maxlength="80"
-              placeholder="seuemail@exemplo.com"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
-          </div>
+        <div>
+          <label for="RegistroSenha" class="block text-sm font-semibold text-tema-primario mb-1">
+            Senha <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="password"
+            id="RegistroSenha"
+            required
+            minlength="4"
+            maxlength="40"
+            autocomplete="new-password"
+            placeholder="Mínimo de 4 caracteres"
+            class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
 
-          <div>
-            <label for="RegistroSenha" class="block text-sm font-semibold text-slate-700 mb-1">
-              Senha <span class="text-rose-500">*</span>
-            </label>
-            <input
-              type="password"
-              id="RegistroSenha"
-              required
-              minlength="4"
-              maxlength="40"
-              placeholder="Mínimo de 4 caracteres"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
-          </div>
+        <div>
+          <label for="RegistroBio" class="block text-sm font-semibold text-tema-primario mb-1">
+            Sobre você <span class="text-xs font-normal text-slate-400">(opcional)</span>
+          </label>
+          <input
+            type="text"
+            id="RegistroBio"
+            maxlength="120"
+            placeholder="Ex.: Eletricista no bairro Central"
+            class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
 
-          <div>
-            <label for="RegistroBio" class="block text-sm font-semibold text-slate-700 mb-1">
-              Sobre você / Turma <span class="text-xs font-normal text-slate-400">(opcional)</span>
-            </label>
-            <input
-              type="text"
-              id="RegistroBio"
-              maxlength="120"
-              placeholder="Ex.: Estudante do Curso de Apps • IFAP"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
-          </div>
+        <div>
+          <label for="RegistroFoto" class="block text-sm font-semibold text-tema-primario mb-1">
+            Link da Foto de Perfil <span class="text-xs font-normal text-slate-400">(opcional)</span>
+          </label>
+          <input
+            type="url"
+            id="RegistroFoto"
+            placeholder="https://exemplo.com/minha-foto.jpg"
+            class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+          />
+        </div>
 
-          <div>
-            <label for="RegistroFoto" class="block text-sm font-semibold text-slate-700 mb-1">
-              Link da Foto de Perfil <span class="text-xs font-normal text-slate-400">(opcional)</span>
-            </label>
-            <input
-              type="url"
-              id="RegistroFoto"
-              placeholder="https://exemplo.com/minha-foto.jpg"
-              class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
-            />
-          </div>
+        <button
+          type="submit"
+          class="btn-destaque w-full py-3 rounded-full text-sm font-bold shadow-md flex items-center justify-center gap-2 mt-1"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          Criar Conta e Entrar
+        </button>
+      </form>
 
-          <button
-            type="submit"
-            class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2 mt-1"
-          >
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
-            Criar Conta e Entrar
-          </button>
-        </form>
+      <!-- Alternância Entrar / Criar Conta -->
+      <div class="divisor-ou my-3"><span>ou</span></div>
+      <button
+        type="button"
+        id="tab-registro"
+        onclick="alternarAbaAuth('registro')"
+        class="btn-contorno w-full py-3 rounded-full text-sm font-bold"
+      >
+        Criar Nova Conta
+      </button>
+      <button
+        type="button"
+        id="tab-login"
+        onclick="alternarAbaAuth('login')"
+        class="btn-contorno w-full py-3 rounded-full text-sm font-bold hidden"
+      >
+        Já tenho conta
+      </button>
+
+      <!-- Contas de demonstração para testes rápidos -->
+      <div class="text-center mt-4 text-[11px] text-slate-500 leading-relaxed">
+        <p>Contas de teste (senha <code>123456</code>):</p>
+        <p><code>aluno@ifap.edu.br</code> • <code>prestador@zelo.com</code></p>
+        <p class="mt-1">Modo didático: dados salvos localmente neste dispositivo.</p>
       </div>
-
-      <p class="text-[11px] text-center text-slate-400 mt-5 px-4">
-        Modo didático: contas e dados ficam salvos localmente no navegador deste dispositivo.
-      </p>
     </section>
 
     <!-- =====================================================================
@@ -215,48 +251,79 @@
 
       <!-- ===================================================================
            === CABEÇALHO (APPBAR) ===
-           DICA PARA O ALUNO: Edite o título (h1) abaixo para colocar o nome
-           do seu próprio aplicativo!
            =================================================================== -->
       <header class="bg-tema-primario text-white px-5 pt-6 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <img
-              src="./assets/icon.svg"
-              alt="Logo do Aplicativo"
-              class="w-10 h-10 rounded-xl bg-white/15 p-1 shadow-sm shrink-0"
-            />
+            <img src="./assets/icon.svg" alt="Logo ZELO" class="w-11 h-11 rounded-xl shrink-0" />
             <div class="min-w-0">
-              <h1 class="text-lg font-bold leading-tight truncate">Meu App IFAP</h1>
+              <h1 class="text-lg font-bold leading-tight truncate">ZELO</h1>
               <p id="saudacao-usuario" class="text-xs text-white/80 truncate">
-                Catálogo Mobile • Turma de Apps
+                Conectando quem precisa com quem sabe fazer
               </p>
             </div>
           </div>
 
-          <!-- Badge dinâmico com a quantidade total de itens cadastrados -->
+          <!-- Badge dinâmico com a quantidade de serviços da visão atual -->
           <div
             class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shrink-0"
-            title="Total de itens cadastrados"
+            title="Total de serviços"
           >
             <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-            <span id="contador-itens">0 itens</span>
+            <span id="contador-itens">0 serviços</span>
           </div>
         </div>
       </header>
 
       <!-- Área principal de conteúdo (com espaço extra embaixo por causa da Bottom NavBar fixa) -->
-      <main class="flex-1 px-4 pt-5 pb-24">
+      <main class="flex-1 px-4 pt-5 pb-28">
 
         <!-- =================================================================
-             === TELA HOME (LISTAGEM E BUSCA) ===
-             Equivalente à Página Inicial com ListView / Generate Dynamic Children
+             === TELA HOME ===
+             Modo Cliente: categorias, busca, ordenação e catálogo.
+             Modo Prestador: painel com os próprios anúncios.
              ================================================================= -->
-        <section id="tela-home" aria-label="Lista de itens cadastrados">
+        <section id="tela-home" aria-label="Lista de serviços">
+
+          <!-- Categorias Beta (somente no modo Cliente) -->
+          <div id="grid-categorias" class="grid grid-cols-4 gap-2 mb-4" aria-label="Categorias">
+            <button type="button" class="card-categoria" data-categoria="Residencial" aria-pressed="false" onclick="filtrarCategoria('Residencial')">
+              <i data-lucide="home" class="w-6 h-6"></i>
+              <span>Residencial</span>
+            </button>
+            <button type="button" class="card-categoria" data-categoria="Empresarial" aria-pressed="false" onclick="filtrarCategoria('Empresarial')">
+              <i data-lucide="building-2" class="w-6 h-6"></i>
+              <span>Empresarial</span>
+            </button>
+            <button type="button" class="card-categoria" data-categoria="Obra" aria-pressed="false" onclick="filtrarCategoria('Obra')">
+              <i data-lucide="hard-hat" class="w-6 h-6"></i>
+              <span>Obra</span>
+            </button>
+            <button type="button" class="card-categoria" data-categoria="Tecnologia" aria-pressed="false" onclick="filtrarCategoria('Tecnologia')">
+              <i data-lucide="laptop" class="w-6 h-6"></i>
+              <span>Tecnologia</span>
+            </button>
+          </div>
+
+          <!-- Resumo do painel (somente no modo Prestador) -->
+          <div id="painel-resumo" class="hidden grid grid-cols-3 gap-2 mb-4">
+            <div class="cartao rounded-2xl p-3 text-center">
+              <strong id="painel-ativos" class="block text-xl text-tema-primario">0</strong>
+              <span class="block text-[11px] leading-tight text-slate-500">Ativos</span>
+            </div>
+            <div class="cartao rounded-2xl p-3 text-center">
+              <strong id="painel-pausados" class="block text-xl text-tema-primario">0</strong>
+              <span class="block text-[11px] leading-tight text-slate-500">Pausados</span>
+            </div>
+            <div class="cartao rounded-2xl p-3 text-center">
+              <strong id="painel-pendentes" class="block text-xl text-tema-secundario">0</strong>
+              <span class="block text-[11px] leading-tight text-slate-500">Pedidos pendentes</span>
+            </div>
+          </div>
 
           <!-- Campo de Busca em Tempo Real -->
-          <div class="mb-4">
-            <label for="campo-busca" class="sr-only">Buscar itens</label>
+          <div class="mb-3">
+            <label for="campo-busca" class="sr-only">Buscar serviços</label>
             <div class="relative">
               <i
                 data-lucide="search"
@@ -267,64 +334,73 @@
                 id="campo-busca"
                 placeholder="Buscar por título ou descrição..."
                 autocomplete="off"
-                class="input-tema w-full bg-white border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-700 placeholder-slate-400 shadow-sm"
+                class="input-tema campo w-full rounded-2xl pl-10 pr-4 py-3 text-sm shadow-sm"
               />
             </div>
           </div>
 
+          <!-- Ordenação (somente no modo Cliente) -->
+          <div id="barra-ordenacao" class="flex items-center gap-2 mb-4">
+            <button type="button" id="ordem-preco" class="chip-ordem" aria-pressed="false" onclick="ordenarPor('preco')">
+              <i data-lucide="arrow-down-narrow-wide" class="w-3.5 h-3.5"></i>
+              Menor Preço
+            </button>
+            <button type="button" id="ordem-avaliacao" class="chip-ordem" aria-pressed="false" onclick="ordenarPor('avaliacao')">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i>
+              Melhor Avaliação
+            </button>
+          </div>
+
           <!-- Cabeçalho discreto da seção -->
           <div class="flex items-center justify-between mb-3 px-1">
-            <h2 class="text-sm font-semibold text-slate-600 uppercase tracking-wide">
-              Itens Cadastrados
+            <h2 id="titulo-lista" class="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              Serviços Disponíveis
             </h2>
             <span id="status-filtro" class="text-xs text-slate-400 hidden"></span>
           </div>
 
-          <!-- Container da Lista Dinâmica (os CardItem são injetados aqui pelo app.js) -->
+          <!-- Container da Lista Dinâmica (os cards são injetados aqui pelo app.js) -->
           <div id="lista-itens" class="space-y-3"></div>
 
           <!-- Bloco de Estado Vazio (exibido automaticamente quando não há itens) -->
           <div
             id="estado-vazio"
-            class="hidden text-center bg-white border border-dashed border-slate-300 rounded-3xl p-8 mt-4 shadow-sm animar-entrada"
+            class="hidden text-center cartao border-dashed rounded-3xl p-8 mt-4 shadow-sm animar-entrada"
           >
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-tema-primario">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-tema-detalhe flex items-center justify-center text-tema-primario">
               <i data-lucide="inbox" class="w-8 h-8"></i>
             </div>
             <h3 id="estado-vazio-titulo" class="text-base font-bold text-slate-700 mb-1">
-              Nenhum item cadastrado ainda
+              Nenhum serviço disponível
             </h3>
             <p id="estado-vazio-texto" class="text-sm text-slate-500 mb-5">
-              Comece adicionando o primeiro registro para vê-lo aparecer nesta lista.
+              Ainda não há serviços publicados.
             </p>
             <button
               type="button"
               id="btn-atalho-cadastro"
-              onclick="mostrarTela('cadastro')"
+              onclick="abrirNovoServico()"
               class="btn-tema inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm"
             >
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              Cadastrar Primeiro Item
+              Publicar Primeiro Serviço
             </button>
           </div>
 
         </section>
 
         <!-- =================================================================
-             === TELA DE CADASTRO (FORMULÁRIO) ===
-             Equivalente à Página de Novo Registro com Update App State (Add to List)
-             DICA PARA O ALUNO: Adapte os textos dos <label> e placeholder abaixo
-             para o nicho do seu aplicativo (ex.: Prato, Serviço, Evento, Livro).
+             === TELA DE CADASTRO / EDIÇÃO DE SERVIÇO (PRESTADOR) ===
              ================================================================= -->
-        <section id="tela-cadastro" class="hidden animar-entrada" aria-label="Formulário de cadastro">
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+        <section id="tela-cadastro" class="hidden animar-entrada" aria-label="Formulário de serviço">
+          <div class="cartao rounded-3xl p-5 shadow-sm">
             <div class="flex items-center gap-2.5 mb-5">
-              <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-tema-primario">
+              <div class="w-9 h-9 rounded-xl bg-tema-detalhe flex items-center justify-center text-tema-primario">
                 <i data-lucide="file-plus-2" class="w-5 h-5"></i>
               </div>
               <div>
-                <h2 class="text-base font-bold text-slate-800">Novo Cadastro</h2>
-                <p class="text-xs text-slate-500">Preencha os dados para salvar no aplicativo</p>
+                <h2 id="titulo-form-servico" class="text-base font-bold text-slate-800">Novo Serviço</h2>
+                <p class="text-xs text-slate-500">Preencha os dados para publicar seu anúncio</p>
               </div>
             </div>
 
@@ -340,12 +416,31 @@
                   name="CampoTitulo"
                   required
                   maxlength="80"
-                  placeholder="Ex.: Açaí Médio com Tapioca"
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                  placeholder="Ex.: Formatação de notebook"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <!-- Campo 2: Descrição (Obrigatório) -->
+              <!-- Campo 2: Categoria (Obrigatório) -->
+              <div>
+                <label for="CampoCategoria" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Categoria <span class="text-rose-500">*</span>
+                </label>
+                <select
+                  id="CampoCategoria"
+                  name="CampoCategoria"
+                  required
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
+                >
+                  <option value="">Selecione...</option>
+                  <option value="Residencial">Residencial</option>
+                  <option value="Empresarial">Empresarial</option>
+                  <option value="Obra">Obra</option>
+                  <option value="Tecnologia">Tecnologia</option>
+                </select>
+              </div>
+
+              <!-- Campo 3: Descrição (Obrigatório) -->
               <div>
                 <label for="CampoDescricao" class="block text-sm font-semibold text-slate-700 mb-1.5">
                   Descrição <span class="text-rose-500">*</span>
@@ -356,27 +451,30 @@
                   required
                   rows="3"
                   maxlength="300"
-                  placeholder="Descreva os detalhes, diferenciais ou informações importantes..."
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 resize-none"
+                  placeholder="Descreva o que está incluso, a região atendida e os prazos..."
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm resize-none"
                 ></textarea>
               </div>
 
-              <!-- Campo 3: Preço ou Informação de Destaque (Opcional) -->
+              <!-- Campo 4: Preço (Opcional) -->
               <div>
                 <label for="CampoPreco" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  Preço ou Destaque
+                  Preço
                 </label>
                 <input
                   type="text"
                   id="CampoPreco"
                   name="CampoPreco"
                   maxlength="40"
-                  placeholder="Ex.: R$ 25,00 ou Seg a Sex • 08h às 18h"
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                  placeholder="Ex.: R$ 120,00"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Vazio vira "A combinar" e fica no fim da ordenação por preço.
+                </p>
               </div>
 
-              <!-- Campo 4: URL da Imagem (Opcional) -->
+              <!-- Campo 5: URL da Imagem (Opcional) -->
               <div>
                 <label for="CampoImagem" class="block text-sm font-semibold text-slate-700 mb-1.5">
                   Link da Imagem <span class="text-xs font-normal text-slate-400">(opcional)</span>
@@ -386,7 +484,7 @@
                   id="CampoImagem"
                   name="CampoImagem"
                   placeholder="https://exemplo.com/foto.jpg"
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
                 <p class="text-[11px] text-slate-400 mt-1">
                   Se ficar vazio ou o link falhar, o ícone padrão do app será exibido automaticamente.
@@ -400,13 +498,13 @@
                   class="btn-tema w-full py-3 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2"
                 >
                   <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                  Cadastrar
+                  <span id="texto-btn-salvar-servico">Publicar Serviço</span>
                 </button>
 
                 <button
                   type="button"
-                  onclick="mostrarTela('home')"
-                  class="w-full py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                  onclick="cancelarCadastro()"
+                  class="btn-suave w-full py-2.5 rounded-xl text-sm font-semibold"
                 >
                   Cancelar / Voltar
                 </button>
@@ -416,36 +514,55 @@
         </section>
 
         <!-- =================================================================
+             === TELA DE AGENDA (AGENDAMENTOS DO CLIENTE OU DO PRESTADOR) ===
+             ================================================================= -->
+        <section id="tela-agenda" class="hidden animar-entrada" aria-label="Agendamentos">
+          <h2 id="titulo-agenda" class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-3 px-1">
+            Meus Agendamentos
+          </h2>
+          <div id="lista-agenda" class="space-y-3"></div>
+        </section>
+
+        <!-- =================================================================
+             === TELA DE MENSAGENS (CONVERSAS DO MODO ATUAL) ===
+             ================================================================= -->
+        <section id="tela-mensagens" class="hidden animar-entrada" aria-label="Conversas">
+          <h2 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-3 px-1">
+            Conversas
+          </h2>
+          <div id="lista-conversas" class="space-y-2.5"></div>
+        </section>
+
+        <!-- =================================================================
              === TELA DE PERFIL DO USUÁRIO ===
-             Equivalente à Página de Perfil exibindo Authenticated User no FlutterFlow
              ================================================================= -->
         <section id="tela-perfil" class="hidden animar-entrada space-y-4" aria-label="Perfil do usuário">
           <!-- Cartão de resumo do perfil -->
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 text-center">
+          <div class="cartao rounded-3xl p-5 shadow-sm text-center">
             <img
               id="perfil-foto"
               src="./assets/icon.svg"
               alt="Foto de perfil"
-              class="w-20 h-20 mx-auto rounded-full object-cover border-4 border-purple-100 bg-slate-100 shadow-sm mb-3"
+              class="w-20 h-20 mx-auto rounded-full object-cover border-4 border-tema-detalhe bg-tema-detalhe shadow-sm mb-3"
             />
             <h2 id="perfil-nome" class="text-lg font-bold text-slate-800"></h2>
             <p id="perfil-email" class="text-xs text-slate-500 mb-2"></p>
-            <p id="perfil-bio" class="text-sm text-slate-600 bg-slate-50 rounded-2xl px-4 py-2.5 mb-3"></p>
+            <p id="perfil-bio" class="text-sm text-slate-600 bg-tema-fundo rounded-2xl px-4 py-2.5 mb-3"></p>
 
-            <div class="flex items-center justify-center gap-4 text-xs text-slate-400 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-center gap-4 text-xs text-slate-400 pt-2 border-t borda-suave">
               <span class="inline-flex items-center gap-1">
                 <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                 <span id="perfil-data"></span>
               </span>
               <span class="inline-flex items-center gap-1 text-tema-primario font-semibold">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                <span id="perfil-total-itens">0 itens no app</span>
+                <span id="perfil-total-itens">0 anúncios seus</span>
               </span>
             </div>
           </div>
 
           <!-- Formulário para editar os dados do próprio perfil -->
-          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+          <div class="cartao rounded-3xl p-5 shadow-sm">
             <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
               <i data-lucide="user-pen" class="w-4 h-4 text-tema-primario"></i>
               Editar Meus Dados
@@ -461,20 +578,20 @@
                   id="PerfilNome"
                   required
                   maxlength="60"
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <div>
                 <label for="PerfilBio" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Sobre você / Turma
+                  Sobre você
                 </label>
                 <input
                   type="text"
                   id="PerfilBio"
                   maxlength="120"
                   placeholder="Conte um pouco sobre você..."
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
@@ -486,7 +603,7 @@
                   type="url"
                   id="PerfilFoto"
                   placeholder="https://exemplo.com/minha-foto.jpg"
-                  class="input-tema w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800"
+                  class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
@@ -498,6 +615,22 @@
                 Salvar Alterações
               </button>
             </form>
+          </div>
+
+          <!-- Alternância entre Modo Cliente e Modo Prestador (conta híbrida) -->
+          <div class="cartao-modo rounded-3xl p-4">
+            <p class="text-xs text-slate-600 mb-2.5">
+              Você está no <strong id="perfil-modo-atual">Modo Cliente</strong>.
+            </p>
+            <button
+              type="button"
+              id="btn-alternar-modo"
+              onclick="alternarModoUsuario()"
+              class="btn-destaque w-full py-3 rounded-2xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+              <span id="texto-alternar-modo">Alternar para Modo Prestador</span>
+            </button>
           </div>
 
           <!-- Botão de Logout (Sair da Conta) -->
@@ -515,27 +648,28 @@
 
       <!-- ===================================================================
            === BARRA DE NAVEGAÇÃO INFERIOR (BOTTOM NAVBAR FIXA) ===
+           O botão "+ Novo" só aparece no Modo Prestador.
            =================================================================== -->
       <nav
         aria-label="Navegação principal"
-        class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 flex items-center justify-around z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+        class="barra-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md backdrop-blur-md border-t px-2 flex items-center justify-around z-30"
       >
         <button
           type="button"
           id="nav-home"
           onclick="mostrarTela('home')"
-          class="nav-ativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+          class="nav-ativa flex-1 flex flex-col items-center gap-1 py-1 rounded-xl transition-colors"
           aria-current="page"
         >
           <i data-lucide="home" class="w-5 h-5"></i>
-          <span class="text-xs">Início</span>
+          <span id="texto-nav-home" class="text-xs">Início</span>
         </button>
 
         <button
           type="button"
           id="nav-cadastro"
-          onclick="mostrarTela('cadastro')"
-          class="nav-inativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+          onclick="abrirNovoServico()"
+          class="nav-inativa hidden flex-1 flex flex-col items-center gap-1 py-1 rounded-xl transition-colors"
         >
           <i data-lucide="plus-circle" class="w-5 h-5"></i>
           <span class="text-xs">+ Novo</span>
@@ -543,9 +677,29 @@
 
         <button
           type="button"
+          id="nav-agenda"
+          onclick="mostrarTela('agenda')"
+          class="nav-inativa flex-1 flex flex-col items-center gap-1 py-1 rounded-xl transition-colors"
+        >
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          <span class="text-xs">Agenda</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-mensagens"
+          onclick="mostrarTela('mensagens')"
+          class="nav-inativa flex-1 flex flex-col items-center gap-1 py-1 rounded-xl transition-colors"
+        >
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span class="text-xs">Mensagens</span>
+        </button>
+
+        <button
+          type="button"
           id="nav-perfil"
           onclick="mostrarTela('perfil')"
-          class="nav-inativa flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-colors"
+          class="nav-inativa flex-1 flex flex-col items-center gap-1 py-1 rounded-xl transition-colors"
         >
           <i data-lucide="user-circle-2" class="w-5 h-5"></i>
           <span class="text-xs">Perfil</span>
@@ -555,8 +709,7 @@
     </div>
 
     <!-- =====================================================================
-         === MODAL DE DETALHES DO ITEM ===
-         Abre ao tocar em qualquer card da lista ou no botão "Ver Mais"
+         === MODAL DE DETALHES DO SERVIÇO ===
          ===================================================================== -->
     <div
       id="modal-detalhes"
@@ -565,13 +718,13 @@
       aria-labelledby="detalhe-titulo"
       class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
     >
-      <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl animar-modal">
+      <div class="caixa-modal w-full max-w-sm rounded-3xl shadow-2xl animar-modal">
         <!-- Imagem ampliada com fallback automático -->
-        <div class="relative h-52 bg-slate-100">
+        <div class="relative h-44 bg-tema-detalhe">
           <img
             id="detalhe-imagem"
             src="./assets/icon.svg"
-            alt="Imagem do item"
+            alt="Imagem do serviço"
             class="w-full h-full object-cover"
           />
           <button
@@ -584,24 +737,79 @@
           </button>
         </div>
 
-        <!-- Informações completas do item -->
+        <!-- Informações completas do serviço -->
         <div class="p-5">
           <div class="flex items-start justify-between gap-3 mb-2">
             <h3 id="detalhe-titulo" class="text-lg font-bold text-slate-800 leading-snug"></h3>
-            <span
-              id="detalhe-preco"
-              class="text-tema-secundario bg-emerald-50 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"
-            ></span>
+            <span id="detalhe-preco" class="selo-preco text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"></span>
           </div>
+
+          <div class="flex items-center flex-wrap gap-2 mb-3 text-xs">
+            <span id="detalhe-categoria" class="selo-categoria"></span>
+            <span id="detalhe-nota" class="font-semibold text-tema-secundario"></span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Prestador: <strong id="detalhe-prestador"></strong></p>
 
           <p id="detalhe-descricao" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-4"></p>
 
-          <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-5 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-4 pb-4 border-b borda-suave">
             <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
             <span>Cadastrado em: <strong id="detalhe-data" class="font-medium text-slate-500"></strong></span>
           </div>
 
-          <!-- Botões de ação do Modal -->
+          <!-- Aviso da trava de autocontratação (comparação por ID) -->
+          <p
+            id="detalhe-aviso-proprietario"
+            role="alert"
+            class="hidden aviso-proprietario text-sm font-semibold text-center rounded-2xl px-4 py-3 mb-3"
+          >
+            Você é o proprietário deste anúncio
+          </p>
+
+          <!-- Ações do cliente (bloqueadas para o dono do anúncio) -->
+          <div class="flex items-center gap-2.5 mb-3">
+            <button
+              type="button"
+              id="btn-chat-detalhe"
+              class="btn-contorno flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              Abrir Chat
+            </button>
+            <button
+              type="button"
+              id="btn-contratar-detalhe"
+              class="btn-tema flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              Contratar
+            </button>
+          </div>
+
+          <!-- Escolha de data e horário -->
+          <div id="bloco-agendamento" class="hidden bg-tema-fundo border borda-suave rounded-2xl p-3 mb-3">
+            <div class="grid grid-cols-2 gap-2 mb-2.5">
+              <div>
+                <label for="agenda-data" class="block text-xs font-semibold text-slate-600 mb-1">Data</label>
+                <input type="date" id="agenda-data" class="input-tema campo w-full rounded-xl px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="agenda-hora" class="block text-xs font-semibold text-slate-600 mb-1">Horário</label>
+                <select id="agenda-hora" class="input-tema campo w-full rounded-xl px-2.5 py-2 text-sm"></select>
+              </div>
+            </div>
+            <button type="button" onclick="confirmarAgendamento()" class="btn-destaque w-full py-2.5 rounded-xl text-sm font-bold">
+              Solicitar Agendamento
+            </button>
+          </div>
+
+          <!-- Comentários de clientes -->
+          <div class="mb-4">
+            <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Avaliações</h4>
+            <div id="detalhe-avaliacoes" class="space-y-2"></div>
+          </div>
+
+          <!-- Botões gerais do Modal -->
           <div class="flex items-center gap-2.5">
             <button
               type="button"
@@ -609,13 +817,13 @@
               class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center justify-center gap-1.5"
             >
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-              Excluir Item
+              Excluir
             </button>
 
             <button
               type="button"
               onclick="fecharDetalhes()"
-              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+              class="btn-suave flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold"
             >
               Fechar
             </button>
@@ -625,8 +833,45 @@
     </div>
 
     <!-- =====================================================================
+         === MODAL DE CHAT (MENSAGENS SALVAS NO localStorage) ===
+         ===================================================================== -->
+    <div
+      id="modal-chat"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chat-titulo"
+      class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
+    >
+      <div class="caixa-modal w-full max-w-sm rounded-3xl shadow-2xl animar-modal flex flex-col">
+        <div class="bg-tema-primario text-white px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 id="chat-titulo" class="text-sm font-bold truncate"></h3>
+            <p id="chat-subtitulo" class="text-xs text-white/80 truncate"></p>
+          </div>
+          <button type="button" onclick="fecharChat()" aria-label="Fechar chat" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="chat-mensagens" class="h-72 overflow-y-auto p-3 space-y-2 bg-tema-fundo" aria-live="polite"></div>
+        <form id="form-chat" class="flex items-center gap-2 p-3 border-t borda-suave" novalidate>
+          <label for="chat-texto" class="sr-only">Mensagem</label>
+          <input
+            type="text"
+            id="chat-texto"
+            maxlength="300"
+            autocomplete="off"
+            placeholder="Escreva sua mensagem..."
+            class="input-tema campo flex-1 min-w-0 rounded-xl px-3 py-2.5 text-sm"
+          />
+          <button type="submit" aria-label="Enviar mensagem" class="btn-tema w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
          === SNACKBAR / TOAST (NOTIFICAÇÃO FLUTUANTE) ===
-         Equivalente à ação "Show Snack Bar" do FlutterFlow
          ===================================================================== -->
     <div
       id="snackbar"

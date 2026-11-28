@@ -1,13 +1,13 @@
 {
-  "name": "Meu App IFAP — Catálogo Mobile",
-  "short_name": "App IFAP",
-  "description": "Template Base PWA Mobile-First desenvolvido no curso de Desenvolvimento de Apps do IFAP.",
+  "name": "ZELO — Serviços & Conexão",
+  "short_name": "ZELO",
+  "description": "Conectando quem precisa com quem sabe fazer. PWA desenvolvido no IFAP.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
-  "theme_color": "#6d28d9",
+  "background_color": "#fdf8f4",
+  "theme_color": "#5c3826",
   "lang": "pt-BR",
   "icons": [
     {

@@ -1,17 +1,21 @@
 /* ==========================================================================
-   STYLE.CSS — TEMA GLOBAL E ANIMAÇÕES DO APLICATIVO (PWA IFAP)
+   STYLE.CSS — TEMA GLOBAL E ANIMAÇÕES DO APLICATIVO ZELO (PWA IFAP)
    ==========================================================================
-   DICA PARA O ALUNO:
-   Para mudar as cores do aplicativo inteiro de uma só vez, basta alterar
-   os códigos hexadecimais dentro do bloco :root logo abaixo!
-   Você pode escolher novas cores em: https://tailwindcss.com/docs/customizing-colors
+   Para mudar as cores do aplicativo inteiro de uma só vez, altere apenas
+   os códigos dentro do bloco :root logo abaixo. (A cor da barra do navegador
+   fica no <meta name="theme-color"> do index.html e no manifest.json.)
    ========================================================================== */
 
 :root {
-  --cor-primaria: #6d28d9;       /* Cor principal (AppBar, botões e destaques) */
-  --cor-primaria-escura: #5b21b6; /* Tom mais escuro ao passar o mouse / tocar */
-  --cor-secundaria: #059669;     /* Cor de destaque (preços, badges e sucesso) */
-  --cor-fundo: #f8fafc;          /* Cor de fundo principal da tela */
+   /* Paleta oficial do logo ZELO */
+  --cor-primaria: #111e6f;
+  --cor-primaria-escura: #0c1552;
+  --cor-secundaria: #39d2c0;
+  --cor-secundaria-forte: #b4532a;
+  --cor-fundo: #fdf4eb;
+  --cor-detalhe: #e8f6f4;
+  --cor-borda: #cfe6e3;
+  --cor-foco: rgba(57, 210, 192, 0.35);
 }
 
 /* Ajuste base para rolagem suave e aparência nativa no celular */
@@ -21,7 +25,7 @@ html {
 }
 
 body {
-  background-color: #e2e8f0;
+  background-color: var(--cor-detalhe);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -32,7 +36,6 @@ body {
 
 /* ==========================================================================
    CLASSES UTILITÁRIAS DO TEMA GLOBAL
-   (Equivalente às Theme Colors configuradas no FlutterFlow)
    ========================================================================== */
 
 .bg-tema-primario {
@@ -48,11 +51,45 @@ body {
 }
 
 .text-tema-secundario {
-  color: var(--cor-secundaria);
+  color: var(--cor-secundaria-forte);
 }
 
 .bg-tema-secundario {
   background-color: var(--cor-secundaria);
+}
+
+.bg-tema-fundo {
+  background-color: var(--cor-fundo);
+}
+
+.bg-tema-detalhe {
+  background-color: var(--cor-detalhe);
+}
+
+.border-tema-detalhe {
+  border-color: var(--cor-detalhe);
+}
+
+.borda-suave {
+  border-color: var(--cor-borda);
+}
+
+/* Cartão branco com borda do tema */
+.cartao {
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda);
+}
+
+.cartao.border-dashed {
+  border-style: dashed;
+}
+
+/* Caixa dos modais: rola quando o conteúdo é maior que a tela */
+.caixa-modal {
+  background-color: #ffffff;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
 }
 
 /* Botão principal com a cor do tema e efeito de toque */
@@ -70,21 +107,238 @@ body {
   transform: scale(0.98);
 }
 
-/* Foco nos inputs com a cor primária do tema */
+/* Botão de destaque (laranja terra) */
+.btn-destaque {
+  background-color: var(--cor-secundaria-forte);
+  color: #ffffff;
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.btn-destaque:hover {
+  filter: brightness(0.94);
+}
+
+.btn-destaque:active {
+  transform: scale(0.98);
+}
+
+.btn-contorno {
+  background-color: transparent;
+  color: var(--cor-primaria);
+  border: 1px solid var(--cor-secundaria);
+  transition: background-color 0.2s ease;
+}
+
+.btn-contorno:hover {
+  background-color: var(--cor-detalhe);
+}
+
+.btn-suave {
+  background-color: var(--cor-detalhe);
+  color: var(--cor-primaria);
+  transition: background-color 0.2s ease;
+}
+
+.btn-suave:hover {
+  background-color: var(--cor-borda);
+}
+
+/* Botão bloqueado (ex.: dono tentando contratar o próprio anúncio) */
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Campos de formulário */
+.campo {
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda);
+  color: #1e293b;
+}
+
+/* Foco nos inputs com a cor do tema */
 .input-tema:focus {
   outline: none;
+  border-color: var(--cor-secundaria);
+  box-shadow: 0 0 0 3px var(--cor-foco);
+}
+
+button:focus-visible,
+article:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   TELA DE LOGIN
+   ========================================================================== */
+
+.selo-marca {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cor-detalhe);
+  color: var(--cor-primaria);
+}
+
+/* Cartões "Quero Contratar" / "Quero Trabalhar" */
+.card-fluxo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.9rem 0.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--cor-secundaria);
+  background-color: var(--cor-detalhe);
+  color: var(--cor-primaria);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-fluxo-ativo {
+  background-color: var(--cor-secundaria-forte);
+  border-color: var(--cor-secundaria-forte);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(92, 56, 38, 0.22);
+}
+
+.divisor-ou {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--cor-primaria);
+}
+
+.divisor-ou::before,
+.divisor-ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--cor-borda);
+}
+
+/* ==========================================================================
+   CATEGORIAS, ORDENAÇÃO E SELOS
+   ========================================================================== */
+
+.card-categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.75rem 0.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--cor-borda);
+  background-color: #ffffff;
+  color: var(--cor-primaria);
+  font-size: 0.68rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card-categoria[aria-pressed="true"] {
+  background-color: var(--cor-primaria);
   border-color: var(--cor-primaria);
-  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+  color: #ffffff;
+}
+
+.chip-ordem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--cor-borda);
+  background-color: #ffffff;
+  color: var(--cor-primaria);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chip-ordem[aria-pressed="true"] {
+  background-color: var(--cor-secundaria-forte);
+  border-color: var(--cor-secundaria-forte);
+  color: #ffffff;
+}
+
+.selo-preco {
+  background-color: var(--cor-detalhe);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-primaria);
+}
+
+.selo-categoria {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--cor-detalhe);
+  color: var(--cor-primaria);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.aviso-proprietario {
+  background-color: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.cartao-modo {
+  background-color: var(--cor-detalhe);
+  border: 1px solid var(--cor-borda);
+}
+
+/* Balões do chat */
+.balao {
+  max-width: 80%;
+  width: fit-content;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.balao-meu {
+  margin-left: auto;
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.balao-outro {
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda);
+  color: #334155;
+  border-bottom-left-radius: 0.25rem;
+}
+
+/* ==========================================================================
+   BARRA DE NAVEGAÇÃO INFERIOR
+   ========================================================================== */
+
+.barra-nav {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: var(--cor-borda);
+  box-shadow: 0 -4px 20px rgba(92, 56, 38, 0.08);
+  padding-top: 0.625rem;
+  padding-bottom: calc(0.625rem + env(safe-area-inset-bottom));
 }
 
 /* Estado ativo da Barra de Navegação Inferior (Bottom NavBar) */
 .nav-ativa {
   color: var(--cor-primaria);
-  font-weight: 600;
+  font-weight: 700;
+  background-color: var(--cor-detalhe);
 }
 
 .nav-inativa {
-  color: #64748b;
+  color: #78716c;
   font-weight: 500;
 }
 
@@ -122,7 +376,7 @@ body {
   animation: surgirModal 0.22s ease-out forwards;
 }
 
-/* SnackBar / Toast flutuante (Equivalente ao "Show Snack Bar" do FlutterFlow) */
+/* SnackBar / Toast flutuante */
 .snackbar-oculto {
   opacity: 0;
   transform: translate(-50%, 16px);
@@ -141,4 +395,14 @@ body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animar-entrada,
+  .animar-modal {
+    animation: none;
+  }
 }
