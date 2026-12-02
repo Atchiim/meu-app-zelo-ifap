@@ -8,7 +8,7 @@
    quando o celular estiver completamente sem internet (offline).
    ========================================================================== */
 
-const NOME_CACHE = 'ifap-pwa-cache-v1';
+const NOME_CACHE = 'zelo-cache-v2';
 
 const ARQUIVOS_ESSENCIAIS = [
   './',
@@ -16,7 +16,12 @@ const ARQUIVOS_ESSENCIAIS = [
   './style.css',
   './app.js',
   './manifest.json',
-  './assets/icon.svg'
+  './assets/icon.svg',
+  './assets/servicos_pessoais.svg',
+  './assets/residencial.svg',
+  './assets/empresarial.svg',
+  './assets/tecnologia.svg',
+  './assets/redes.svg'
 ];
 
 /* 1. Instalação: guarda os arquivos essenciais no cache inicial */

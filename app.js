@@ -22,10 +22,20 @@ const CHAVE_CONVERSAS = 'zelo_conversas';
 const CHAVE_AGENDAMENTOS = 'zelo_agendamentos';
 const CHAVE_AVALIACOES = 'zelo_avaliacoes';
 const CHAVE_VERSAO_DADOS = 'zelo_versao_dados';
-const VERSAO_DADOS = '2';
+const VERSAO_DADOS = '3';
+const TAMANHO_MAXIMO_ARQUIVO = 2 * 1024 * 1024; // 2 MB
+const LADO_MAXIMO_FOTO = 800; // pixels
 const IMAGEM_PADRAO = './assets/icon.svg';
 
-const CATEGORIAS = ['Residencial', 'Empresarial', 'Obra', 'Tecnologia'];
+const CATEGORIAS = ['Serviços Pessoais', 'Residencial', 'Empresarial', 'Tecnologia'];
+
+/** Ilustração padrão de cada categoria (o nome do arquivo não tem acento nem espaço). */
+const IMAGENS_CATEGORIA = {
+  'Serviços Pessoais': './assets/servicos_pessoais.svg',
+  'Residencial': './assets/residencial.svg',
+  'Empresarial': './assets/empresarial.svg',
+  'Tecnologia': './assets/tecnologia.svg'
+};
 const HORARIOS_ATENDIMENTO = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
 
 const ROTULOS_STATUS = {
@@ -60,6 +70,18 @@ const USUARIOS_INICIAIS = [
 /** Serviços de exemplo (o último pertence à conta do aluno, para testar a trava). */
 const ITENS_INICIAIS = [
   {
+    id: 'servico_demo_manicure',
+    prestadorId: 'user_demo_prestador',
+    titulo: 'Manicure & Pedicure a Domicílio',
+    categoria: 'Serviços Pessoais',
+    descricao: 'Atendimento residencial completo com material 100% esterilizado, cutilagem funda e opção de nail art.',
+    preco: 'R$ 60,00',
+    imagem: '',
+    selo: 'Profissional Verificada',
+    ativo: true,
+    criadoEm: 'Exemplo inicial'
+  },
+  {
     id: 'servico_demo_1',
     prestadorId: 'user_demo_prestador',
     titulo: 'Faxina residencial completa',
@@ -77,17 +99,6 @@ const ITENS_INICIAIS = [
     categoria: 'Empresarial',
     descricao: 'Limpeza comercial e sanitização de salas e áreas comuns. Anúncio de demonstração.',
     preco: 'R$ 280,00',
-    imagem: '',
-    ativo: true,
-    criadoEm: 'Exemplo inicial'
-  },
-  {
-    id: 'servico_demo_3',
-    prestadorId: 'user_demo_prestador',
-    titulo: 'Limpeza pós-obra',
-    categoria: 'Obra',
-    descricao: 'Remoção de entulho leve, poeira e respingos de tinta. Anúncio de demonstração.',
-    preco: 'R$ 350,00',
     imagem: '',
     ativo: true,
     criadoEm: 'Exemplo inicial'
@@ -120,7 +131,7 @@ const ITENS_INICIAIS = [
 const AVALIACOES_INICIAIS = [
   { id: 'aval_demo_1', servicoId: 'servico_demo_1', autorNome: 'Cliente Exemplo', nota: 4, comentario: 'Avaliação de demonstração.' },
   { id: 'aval_demo_2', servicoId: 'servico_demo_2', autorNome: 'Cliente Exemplo', nota: 5, comentario: 'Avaliação de demonstração.' },
-  { id: 'aval_demo_3', servicoId: 'servico_demo_3', autorNome: 'Cliente Exemplo', nota: 3, comentario: 'Avaliação de demonstração.' },
+  { id: 'aval_demo_manicure', servicoId: 'servico_demo_manicure', autorNome: 'Cliente Exemplo', nota: 5, comentario: 'Avaliação de demonstração.' },
   { id: 'aval_demo_4', servicoId: 'servico_demo_4', autorNome: 'Cliente Exemplo', nota: 5, comentario: 'Avaliação de demonstração.' },
   { id: 'aval_demo_5', servicoId: 'servico_demo_4', autorNome: 'Cliente Exemplo 2', nota: 4, comentario: 'Avaliação de demonstração.' }
 ];
@@ -128,13 +139,12 @@ const AVALIACOES_INICIAIS = [
 /** Imagem própria; sem link, usa a ilustração do serviço ou da categoria. */
 function imagemPadraoServico(item) {
   if (item.id === 'servico_demo_5') return './assets/redes.svg';
-  return CATEGORIAS.includes(item.categoria)
-    ? `./assets/${item.categoria.toLowerCase()}.svg`
-    : IMAGEM_PADRAO;
+  return IMAGENS_CATEGORIA[item.categoria] || IMAGEM_PADRAO;
 }
 
 function imagemDoServico(item) {
-  return item.imagem ? obterUrlImagemSegura(item.imagem) : imagemPadraoServico(item);
+  const segura = obterUrlImagemSegura(normalizarLinkImagem(item.imagem));
+  return segura === IMAGEM_PADRAO ? imagemPadraoServico(item) : segura;
 }
 
 /* Variáveis auxiliares de interface (não precisam ser persistidas) */
@@ -176,14 +186,10 @@ function carregarItens() {
 /**
  * Salva o array atualizado de serviços no localStorage.
  * @param {Array<Object>} lista
+ * @returns {boolean} false se o navegador recusar (ex.: armazenamento cheio).
  */
 function salvarItens(lista) {
-  try {
-    localStorage.setItem(CHAVE_STORAGE, JSON.stringify(lista));
-  } catch (erro) {
-    console.error('Erro ao salvar dados no localStorage:', erro);
-    mostrarSnackBar('Não foi possível salvar os dados no navegador.');
-  }
+  return salvarLista(CHAVE_STORAGE, lista);
 }
 
 /** Lê uma lista genérica (conversas, agendamentos, avaliações). */
@@ -204,7 +210,7 @@ function salvarLista(chave, lista) {
     return true;
   } catch (erro) {
     console.error(`Erro ao salvar ${chave}:`, erro);
-    mostrarSnackBar('Não foi possível salvar os dados no navegador.');
+    mostrarSnackBar('Não foi possível salvar: armazenamento cheio ou bloqueado.');
     return false;
   }
 }
@@ -235,11 +241,7 @@ function carregarUsuarios() {
  * @param {Array<Object>} lista
  */
 function salvarUsuarios(lista) {
-  try {
-    localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(lista));
-  } catch (erro) {
-    console.error('Erro ao salvar usuários:', erro);
-  }
+  return salvarLista(CHAVE_USUARIOS, lista);
 }
 
 /**
@@ -261,11 +263,7 @@ function obterUsuarioLogado() {
  * @param {Object} usuario
  */
 function salvarUsuarioLogado(usuario) {
-  try {
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
-  } catch (erro) {
-    console.error('Erro ao salvar sessão:', erro);
-  }
+  return salvarLista(CHAVE_SESSAO, usuario);
 }
 
 /** Atualiza o usuário logado na sessão e na lista geral (mesma conta). */
@@ -274,54 +272,90 @@ function atualizarDadosUsuario(alteracoes) {
   if (!atual) return null;
 
   const atualizado = { ...atual, ...alteracoes };
-  salvarUsuarioLogado(atualizado);
-  salvarUsuarios(
-    carregarUsuarios().map((u) => (String(u.id) === String(atualizado.id) ? atualizado : u))
-  );
+  const usuarios = carregarUsuarios();
+  const novaLista = usuarios.map((u) => (String(u.id) === String(atualizado.id) ? atualizado : u));
+  if (!salvarUsuarios(novaLista)) return null;
+  if (!salvarUsuarioLogado(atualizado)) {
+    salvarUsuarios(usuarios); // desfaz para as duas cópias não divergirem
+    return null;
+  }
   return atualizado;
 }
 
+/** Converte dados da categoria antiga "Obra" para a organização atual. */
+function migrarCategoriaObra() {
+  const lista = carregarItens()
+    .filter((item) => !(item.id === 'servico_demo_3' && item.titulo === 'Limpeza pós-obra'))
+    // Anúncios de obra criados pelo usuário são serviços no imóvel: vão para Residencial
+    .map((item) => (item.categoria === 'Obra' ? { ...item, categoria: 'Residencial' } : item));
+
+  const manicure = ITENS_INICIAIS.find((item) => item.id === 'servico_demo_manicure');
+  if (!lista.some((item) => item.id === manicure.id)) lista.unshift(manicure);
+  if (!salvarItens(lista)) return false;
+
+  // Pedidos em aberto do exemplo removido são cancelados
+  if (!lista.some((item) => item.id === 'servico_demo_3')) {
+    const agendamentos = carregarLista(CHAVE_AGENDAMENTOS).map((ag) =>
+      ag.servicoId === 'servico_demo_3' && (ag.status === 'pendente' || ag.status === 'confirmado')
+        ? { ...ag, status: 'cancelado' }
+        : ag
+    );
+    salvarLista(CHAVE_AGENDAMENTOS, agendamentos);
+  }
+
+  const avaliacoes = carregarLista(CHAVE_AVALIACOES).filter((a) => a.id !== 'aval_demo_3');
+  if (!avaliacoes.some((a) => a.id === 'aval_demo_manicure')) {
+    avaliacoes.push(AVALIACOES_INICIAIS.find((a) => a.id === 'aval_demo_manicure'));
+  }
+  return salvarLista(CHAVE_AVALIACOES, avaliacoes);
+}
+
 /**
- * Atualiza dados salvos pelo template antigo para o formato do ZELO.
- * Roda uma única vez por navegador.
+ * Prepara os dados salvos no navegador para a versão atual.
+ * Roda uma única vez por navegador a cada nova VERSAO_DADOS.
  */
 function migrarDadosZelo() {
   try {
-    if (localStorage.getItem(CHAVE_VERSAO_DADOS) === VERSAO_DADOS) return;
+    const versaoSalva = localStorage.getItem(CHAVE_VERSAO_DADOS);
+    if (versaoSalva === VERSAO_DADOS) return;
 
-    const usuarios = carregarUsuarios();
-    USUARIOS_INICIAIS.forEach((demo) => {
-      const existe = usuarios.some((u) => u.id === demo.id || u.email === demo.email);
-      if (!existe) usuarios.push(demo);
-    });
-    salvarUsuarios(usuarios);
+    // Primeiro acesso ou dados do template antigo (anteriores à versão 2)
+    if (versaoSalva !== '2') {
+      const usuarios = carregarUsuarios();
+      USUARIOS_INICIAIS.forEach((demo) => {
+        const existe = usuarios.some((u) => u.id === demo.id || u.email === demo.email);
+        if (!existe) usuarios.push(demo);
+      });
+      salvarUsuarios(usuarios);
 
-    const exemplosDoTemplate = {
-      '1700000000001': 'Açaí Médio com Tapioca',
-      '1700000000002': 'Oficina de Desenvolvimento PWA'
-    };
+      const exemplosDoTemplate = {
+        '1700000000001': 'Açaí Médio com Tapioca',
+        '1700000000002': 'Oficina de Desenvolvimento PWA'
+      };
 
-    const antigos = localStorage.getItem(CHAVE_STORAGE) === null ? [] : carregarItens();
+      const antigos = localStorage.getItem(CHAVE_STORAGE) === null ? [] : carregarItens();
 
-    // Itens criados no template não tinham dono: passam para a conta de demonstração
-    const lista = antigos
-      .filter((item) => exemplosDoTemplate[item.id] !== item.titulo)
-      .map((item) => ({
-        prestadorId: 'user_demo_ifap',
-        categoria: 'Residencial',
-        ativo: true,
-        ...item
-      }));
+      // Itens criados no template não tinham dono: passam para a conta de demonstração
+      const lista = antigos
+        .filter((item) => exemplosDoTemplate[item.id] !== item.titulo)
+        .map((item) => ({
+          prestadorId: 'user_demo_ifap',
+          categoria: 'Residencial',
+          ativo: true,
+          ...item
+        }));
 
-    ITENS_INICIAIS.forEach((demo) => {
-      if (!lista.some((item) => item.id === demo.id)) lista.push(demo);
-    });
-    salvarItens(lista);
+      ITENS_INICIAIS.forEach((demo) => {
+        if (!lista.some((item) => item.id === demo.id)) lista.push(demo);
+      });
+      salvarItens(lista);
 
-    if (localStorage.getItem(CHAVE_AVALIACOES) === null) {
-      salvarLista(CHAVE_AVALIACOES, AVALIACOES_INICIAIS);
+      if (localStorage.getItem(CHAVE_AVALIACOES) === null) {
+        salvarLista(CHAVE_AVALIACOES, AVALIACOES_INICIAIS);
+      }
     }
 
+    if (!migrarCategoriaObra()) return;
     localStorage.setItem(CHAVE_VERSAO_DADOS, VERSAO_DADOS);
   } catch (erro) {
     console.warn('Não foi possível preparar os dados do ZELO:', erro);
@@ -555,7 +589,8 @@ function abrirDetalhes(id) {
   document.getElementById('detalhe-data').textContent = item.criadoEm || 'Data não informada';
   document.getElementById('detalhe-preco').textContent = item.preco || 'A combinar';
   document.getElementById('detalhe-categoria').textContent = item.categoria || '';
-  document.getElementById('detalhe-nota').textContent = formatarNota(obterNota(item.id));
+  document.getElementById('detalhe-nota').textContent =
+    formatarNota(obterNota(item.id)) + (item.selo ? ` — ${item.selo}` : '');
   document.getElementById('detalhe-prestador').textContent = nomeDoUsuario(item.prestadorId);
 
   const dono = ehProprietario(usuario, item);
@@ -620,7 +655,7 @@ function escaparHTML(texto) {
 }
 
 /**
- * Aceita apenas links seguros (http, https ou relativo).
+ * Aceita apenas links seguros (http, https, relativo) ou foto local em Base64.
  * @param {string} url
  * @returns {string}
  */
@@ -628,14 +663,234 @@ function obterUrlImagemSegura(url) {
   if (!url || typeof url !== 'string') return IMAGEM_PADRAO;
   const limpa = url.trim();
   if (
-    limpa.startsWith('https://') ||
-    limpa.startsWith('http://') ||
-    limpa.startsWith('./')
+    /^https?:\/\//i.test(limpa) ||
+    limpa.startsWith('./') ||
+    /^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(limpa)
   ) {
     return limpa;
   }
   return IMAGEM_PADRAO;
 }
+
+/* ==========================================================================
+   BLOCO 4B: IMAGENS (foto da galeria/PC OU link colado)
+   ========================================================================== */
+
+/**
+ * Corrige os formatos de link que mais falham quando colados.
+ * @param {string} texto
+ * @returns {string | null} link utilizável, '' se vazio ou null se inválido.
+ */
+function normalizarLinkImagem(texto) {
+  let link = String(texto || '').trim();
+  if (!link) return '';
+  if (link.startsWith('./') || /^data:/i.test(link)) {
+    return obterUrlImagemSegura(link) === link ? link : null;
+  }
+  if (/\s/.test(link)) return null;
+
+  // Sem "https://" na frente (ex.: www.site.com/foto.jpg)
+  if (link.startsWith('//')) link = `https:${link}`;
+  else if (!/^[a-z][a-z0-9+.-]*:/i.test(link)) link = `https://${link}`;
+
+  let url;
+  try {
+    url = new URL(link);
+  } catch (erro) {
+    return null;
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) return null;
+
+  const host = url.hostname.replace(/^www\./, '');
+
+  // Resultado do Google Imagens: o endereço real vem no parâmetro "imgurl"
+  if (/^google\./.test(host) && url.pathname === '/imgres') {
+    return normalizarLinkImagem(url.searchParams.get('imgurl')) || null;
+  }
+
+  // Compartilhamento do Google Drive (o arquivo precisa estar público)
+  if (host === 'drive.google.com') {
+    const encontrado = url.pathname.match(/\/file\/d\/([\w-]+)/);
+    const idArquivo = encontrado ? encontrado[1] : url.searchParams.get('id');
+    if (idArquivo) {
+      return `https://drive.google.com/thumbnail?id=${encodeURIComponent(idArquivo)}&sz=w800`;
+    }
+  }
+
+  if (host === 'dropbox.com') {
+    url.searchParams.delete('dl');
+    url.searchParams.set('raw', '1');
+  }
+
+  // Página de arquivo do GitHub -> arquivo bruto
+  if (host === 'github.com' && url.pathname.includes('/blob/')) {
+    url.searchParams.set('raw', 'true');
+  }
+
+  return url.href;
+}
+
+/** Lê um arquivo local com FileReader e devolve a string "data:...". */
+function lerArquivo(arquivo) {
+  return new Promise((resolver, rejeitar) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolver(leitor.result);
+    leitor.onerror = () => rejeitar(new Error('Não foi possível ler o arquivo.'));
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function carregarImagem(origem) {
+  return new Promise((resolver, rejeitar) => {
+    const imagem = new Image();
+    imagem.onload = () => resolver(imagem);
+    imagem.onerror = () => rejeitar(new Error('Formato não suportado. Use JPG, PNG ou WebP.'));
+    imagem.src = origem;
+  });
+}
+
+/**
+ * Valida o arquivo, reduz para no máximo 800x800 (mantendo a proporção)
+ * e devolve a foto em Base64 (JPEG) para caber no localStorage.
+ * @param {File} arquivo
+ * @returns {Promise<string>}
+ */
+async function processarFotoLocal(arquivo) {
+  if (!arquivo.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem.');
+  if (arquivo.size > TAMANHO_MAXIMO_ARQUIVO) throw new Error('A foto passa de 2 MB. Escolha uma menor.');
+
+  const imagem = await carregarImagem(await lerArquivo(arquivo));
+  if (!imagem.width || !imagem.height) throw new Error('Não foi possível ler as dimensões da imagem.');
+
+  const escala = Math.min(1, LADO_MAXIMO_FOTO / Math.max(imagem.width, imagem.height));
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(imagem.width * escala));
+  tela.height = Math.max(1, Math.round(imagem.height * escala));
+
+  const contexto = tela.getContext('2d');
+  contexto.fillStyle = '#ffffff'; // JPEG não tem transparência
+  contexto.fillRect(0, 0, tela.width, tela.height);
+  contexto.drawImage(imagem, 0, 0, tela.width, tela.height);
+
+  return tela.toDataURL('image/jpeg', 0.82);
+}
+
+/**
+ * Liga os dois métodos de inserção (arquivo e link) a uma pré-visualização.
+ * O último método usado é o que vale.
+ */
+function criarSeletorImagem({ idArquivo, idLink, idPrevia, idAviso, idRemover }) {
+  const el = (id) => document.getElementById(id);
+  let fotoLocal = '';
+  let processando = false;
+  let versao = 0; // descarta respostas atrasadas depois de limpar ou trocar a foto
+
+  function avisar(mensagem, erro = false) {
+    const aviso = el(idAviso);
+    aviso.textContent = mensagem;
+    aviso.classList.toggle('hidden', !mensagem);
+    aviso.classList.toggle('text-rose-600', erro);
+    aviso.classList.toggle('text-slate-500', !erro);
+  }
+
+  function mostrarPrevia(origem, mensagemOk = '') {
+    const imagem = el(`${idPrevia}-img`);
+    el(idPrevia).classList.toggle('hidden', !origem);
+    imagem.classList.remove('hidden');
+    imagem.onload = null;
+    imagem.onerror = null;
+
+    if (!origem) {
+      imagem.removeAttribute('src');
+      return;
+    }
+
+    imagem.onload = () => avisar(mensagemOk);
+    imagem.onerror = () => {
+      imagem.classList.add('hidden');
+      avisar('Esse link não abriu como imagem. Use "Copiar endereço da imagem". Se salvar assim, aparecerá a imagem padrão.', true);
+    };
+    imagem.src = origem;
+  }
+
+  /** Preenche o seletor com o valor já salvo (ou limpa tudo). */
+  function definir(valor) {
+    versao += 1;
+    processando = false;
+    const salvo = String(valor || '');
+    fotoLocal = salvo.startsWith('data:') ? salvo : '';
+    el(idArquivo).value = '';
+    el(idLink).value = fotoLocal ? '' : salvo;
+    avisar('');
+    mostrarPrevia(salvo ? obterUrlImagemSegura(salvo) : '');
+  }
+
+  el(idArquivo).addEventListener('change', async () => {
+    const arquivo = el(idArquivo).files[0];
+    el(idArquivo).value = ''; // permite escolher o mesmo arquivo de novo
+    if (!arquivo) return;
+
+    versao += 1;
+    const atual = versao;
+    processando = true;
+    avisar('Preparando a foto...');
+
+    try {
+      const resultado = await processarFotoLocal(arquivo);
+      if (atual !== versao) return;
+      fotoLocal = resultado;
+      el(idLink).value = '';
+      mostrarPrevia(fotoLocal, 'Foto pronta. Salve o formulário para guardar.');
+    } catch (erro) {
+      if (atual !== versao) return;
+      avisar(erro.message, true);
+      mostrarSnackBar(erro.message);
+    }
+    processando = false;
+  });
+
+  // Digitar um link substitui a foto local. O teste roda logo após colar/digitar:
+  // se rodasse ao sair do campo, a prévia empurraria o botão e engoliria o clique.
+  el(idLink).addEventListener('input', () => {
+    versao += 1;
+    const atual = versao;
+    processando = false;
+    fotoLocal = '';
+    mostrarPrevia('');
+    avisar('');
+
+    setTimeout(() => {
+      if (atual !== versao) return;
+      const link = normalizarLinkImagem(el(idLink).value);
+      if (link === null) avisar('Link inválido. Cole o endereço completo da imagem.', true);
+      else if (link) mostrarPrevia(link, 'Link funcionando.');
+    }, 400);
+  });
+
+  el(idRemover).addEventListener('click', () => definir(''));
+
+  return {
+    definir,
+    /** @returns {string | null} valor a salvar, ou null se não for possível salvar agora. */
+    obterValor() {
+      if (processando) {
+        mostrarSnackBar('Aguarde: a foto ainda está sendo preparada.');
+        return null;
+      }
+      if (fotoLocal) return fotoLocal;
+
+      const link = normalizarLinkImagem(el(idLink).value);
+      if (link === null) {
+        mostrarSnackBar('Link de imagem inválido.');
+        el(idLink).focus();
+      }
+      return link;
+    }
+  };
+}
+
+let seletorImagemServico = null;
+let seletorFotoPerfil = null;
 
 /** Filtra a Home por categoria. Tocar de novo na ativa remove o filtro. */
 function filtrarCategoria(categoria) {
@@ -807,13 +1062,15 @@ function montarCardServico(item, usuario, prestador, avaliacoes) {
           src="${imagemSegura}"
           alt="${tituloSeguro}"
           loading="lazy"
-          onerror="this.onerror=null; this.src='${IMAGEM_PADRAO}';"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null; this.src='${imagemPadraoServico(item)}';"
           class="w-20 h-20 rounded-xl object-cover bg-tema-detalhe shrink-0"
         />
 
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap mb-1">
             <span class="selo-categoria">${escaparHTML(item.categoria || '')}</span>
+            ${item.selo ? `<span class="selo-categoria">✔ ${escaparHTML(item.selo)}</span>` : ''}
             ${pausado ? '<span class="selo-categoria">Pausado</span>' : ''}
             ${!prestador && ehProprietario(usuario, item) ? '<span class="selo-categoria">Seu anúncio</span>' : ''}
           </div>
@@ -863,6 +1120,7 @@ function mostrarSnackBar(mensagem) {
 function limparFormularioServico() {
   idServicoEmEdicao = null;
   document.getElementById('form-cadastro').reset();
+  if (seletorImagemServico) seletorImagemServico.definir('');
   document.getElementById('titulo-form-servico').textContent = 'Novo Serviço';
   document.getElementById('texto-btn-salvar-servico').textContent = 'Publicar Serviço';
 }
@@ -890,7 +1148,7 @@ function editarServico(id) {
   document.getElementById('CampoCategoria').value = CATEGORIAS.includes(item.categoria) ? item.categoria : '';
   document.getElementById('CampoDescricao').value = item.descricao || '';
   document.getElementById('CampoPreco').value = item.preco || '';
-  document.getElementById('CampoImagem').value = item.imagem || '';
+  seletorImagemServico.definir(item.imagem);
   document.getElementById('titulo-form-servico').textContent = 'Editar Serviço';
   document.getElementById('texto-btn-salvar-servico').textContent = 'Salvar Alterações';
 }
@@ -903,7 +1161,7 @@ function alternarStatusServico(id) {
   if (!ehProprietario(usuario, item)) return;
 
   item.ativo = item.ativo === false;
-  salvarItens(lista);
+  if (!salvarItens(lista)) return;
   renderizarLista();
   mostrarSnackBar(item.ativo ? 'Anúncio ativado.' : 'Anúncio desativado: não aparece para clientes.');
 }
@@ -926,7 +1184,6 @@ function cadastrarItem(evento) {
   const categoria = campoCategoria.value;
   const descricao = campoDescricao.value.trim();
   const preco = document.getElementById('CampoPreco').value.trim();
-  const imagem = document.getElementById('CampoImagem').value.trim();
 
   if (!titulo) {
     mostrarSnackBar('Por favor, preencha o título do serviço.');
@@ -945,6 +1202,9 @@ function cadastrarItem(evento) {
     campoDescricao.focus();
     return;
   }
+
+  const imagem = seletorImagemServico.obterValor();
+  if (imagem === null) return;
 
   const dados = { titulo, categoria, descricao, preco, imagem };
   let lista = carregarItens();
@@ -971,7 +1231,8 @@ function cadastrarItem(evento) {
     });
   }
 
-  salvarItens(lista);
+  // Se não couber no navegador, o formulário continua preenchido
+  if (!salvarItens(lista)) return;
   limparFormularioServico();
   document.getElementById('campo-busca').value = '';
   mostrarTela('home');
@@ -992,7 +1253,7 @@ function excluirItem(id) {
   const confirmou = window.confirm('Tem certeza que deseja excluir este serviço?');
   if (!confirmou) return;
 
-  salvarItens(carregarItens().filter((registro) => String(registro.id) !== String(id)));
+  if (!salvarItens(carregarItens().filter((registro) => String(registro.id) !== String(id)))) return;
 
   const agendamentos = carregarLista(CHAVE_AGENDAMENTOS).map((ag) =>
     ag.servicoId === item.id && (ag.status === 'pendente' || ag.status === 'confirmado')
@@ -1454,6 +1715,7 @@ function verificarAutenticacao() {
   // Zera o estado de tela para uma conta não herdar dados da outra
   resetarFiltros();
   limparFormularioServico();
+  if (seletorFotoPerfil) seletorFotoPerfil.definir('');
   fecharDetalhes();
   fecharChat();
 
@@ -1524,7 +1786,7 @@ function registrarUsuario(evento) {
   const email = document.getElementById('RegistroEmail').value.trim().toLowerCase();
   const senha = document.getElementById('RegistroSenha').value;
   const bio = document.getElementById('RegistroBio').value.trim();
-  const foto = document.getElementById('RegistroFoto').value.trim();
+  const foto = normalizarLinkImagem(document.getElementById('RegistroFoto').value);
 
   if (!nome || !email || !senha) {
     mostrarSnackBar('Preencha nome, e-mail e senha para criar sua conta.');
@@ -1538,6 +1800,11 @@ function registrarUsuario(evento) {
 
   if (senha.length < 4) {
     mostrarSnackBar('A senha precisa ter pelo menos 4 caracteres.');
+    return;
+  }
+
+  if (foto === null) {
+    mostrarSnackBar('Link de foto inválido. Corrija ou deixe em branco.');
     return;
   }
 
@@ -1560,7 +1827,7 @@ function registrarUsuario(evento) {
   };
 
   usuarios.push(novoUsuario);
-  salvarUsuarios(usuarios);
+  if (!salvarUsuarios(usuarios)) return;
 
   document.getElementById('form-registro').reset();
   iniciarSessao(novoUsuario);
@@ -1578,7 +1845,7 @@ function renderizarPerfil() {
     this.onerror = null;
     this.src = IMAGEM_PADRAO;
   };
-  fotoEl.src = obterUrlImagemSegura(usuario.foto);
+  fotoEl.src = obterUrlImagemSegura(normalizarLinkImagem(usuario.foto));
 
   document.getElementById('perfil-nome').textContent = usuario.nome;
   document.getElementById('perfil-email').textContent = usuario.email;
@@ -1592,7 +1859,7 @@ function renderizarPerfil() {
   // Preenche o formulário de edição com os valores atuais
   document.getElementById('PerfilNome').value = usuario.nome || '';
   document.getElementById('PerfilBio').value = usuario.bio || '';
-  document.getElementById('PerfilFoto').value = usuario.foto || '';
+  seletorFotoPerfil.definir(usuario.foto);
 }
 
 /**
@@ -1604,12 +1871,14 @@ function atualizarPerfil(evento) {
 
   const novoNome = document.getElementById('PerfilNome').value.trim();
   const novaBio = document.getElementById('PerfilBio').value.trim();
-  const novaFoto = document.getElementById('PerfilFoto').value.trim();
 
   if (!novoNome) {
     mostrarSnackBar('O nome não pode ficar em branco.');
     return;
   }
+
+  const novaFoto = seletorFotoPerfil.obterValor();
+  if (novaFoto === null) return;
 
   if (!atualizarDadosUsuario({ nome: novoNome, bio: novaBio || 'Usuário do ZELO', foto: novaFoto })) {
     return;
@@ -1665,6 +1934,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // Garante contas demo e converte dados antigos
   carregarUsuarios();
   migrarDadosZelo();
+
+  // Seletores de imagem (precisam existir antes da primeira renderização)
+  seletorImagemServico = criarSeletorImagem({
+    idArquivo: 'CampoArquivoImagem',
+    idLink: 'CampoImagem',
+    idPrevia: 'previa-servico',
+    idAviso: 'aviso-imagem-servico',
+    idRemover: 'remover-imagem-servico'
+  });
+  seletorFotoPerfil = criarSeletorImagem({
+    idArquivo: 'PerfilArquivoFoto',
+    idLink: 'PerfilFoto',
+    idPrevia: 'previa-perfil',
+    idAviso: 'aviso-foto-perfil',
+    idRemover: 'remover-foto-perfil'
+  });
 
   // 1. Formulários
   const formularios = {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!-- Metatags PWA (Permitem instalar o app na tela inicial do celular) -->
-  <meta name="theme-color" content="#5c3826" />
+  <meta name="theme-color" content="#111e6f" />
   <meta name="description" content="ZELO — Conectando quem precisa com quem sabe fazer. Aplicativo PWA Mobile-First de serviços desenvolvido no IFAP." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -234,13 +234,6 @@
       >
         Já tenho conta
       </button>
-
-      <!-- Contas de demonstração para testes rápidos -->
-      <div class="text-center mt-4 text-[11px] text-slate-500 leading-relaxed">
-        <p>Contas de teste (senha <code>123456</code>):</p>
-        <p><code>aluno@ifap.edu.br</code> • <code>prestador@zelo.com</code></p>
-        <p class="mt-1">Modo didático: dados salvos localmente neste dispositivo.</p>
-      </div>
     </section>
 
     <!-- =====================================================================
@@ -287,19 +280,19 @@
 
           <!-- Categorias Beta (somente no modo Cliente) -->
           <div id="grid-categorias" class="grid grid-cols-4 gap-2 mb-4" aria-label="Categorias">
-            <button type="button" class="card-categoria" data-categoria="Residencial" aria-pressed="false" onclick="filtrarCategoria('Residencial')">
+            <button type="button" class="card-categoria text-center leading-tight" data-categoria="Serviços Pessoais" aria-pressed="false" onclick="filtrarCategoria('Serviços Pessoais')">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+              <span>Serviços Pessoais</span>
+            </button>
+            <button type="button" class="card-categoria text-center leading-tight" data-categoria="Residencial" aria-pressed="false" onclick="filtrarCategoria('Residencial')">
               <i data-lucide="home" class="w-6 h-6"></i>
               <span>Residencial</span>
             </button>
-            <button type="button" class="card-categoria" data-categoria="Empresarial" aria-pressed="false" onclick="filtrarCategoria('Empresarial')">
+            <button type="button" class="card-categoria text-center leading-tight" data-categoria="Empresarial" aria-pressed="false" onclick="filtrarCategoria('Empresarial')">
               <i data-lucide="building-2" class="w-6 h-6"></i>
               <span>Empresarial</span>
             </button>
-            <button type="button" class="card-categoria" data-categoria="Obra" aria-pressed="false" onclick="filtrarCategoria('Obra')">
-              <i data-lucide="hard-hat" class="w-6 h-6"></i>
-              <span>Obra</span>
-            </button>
-            <button type="button" class="card-categoria" data-categoria="Tecnologia" aria-pressed="false" onclick="filtrarCategoria('Tecnologia')">
+            <button type="button" class="card-categoria text-center leading-tight" data-categoria="Tecnologia" aria-pressed="false" onclick="filtrarCategoria('Tecnologia')">
               <i data-lucide="laptop" class="w-6 h-6"></i>
               <span>Tecnologia</span>
             </button>
@@ -433,9 +426,9 @@
                   class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 >
                   <option value="">Selecione...</option>
+                  <option value="Serviços Pessoais">Serviços Pessoais</option>
                   <option value="Residencial">Residencial</option>
                   <option value="Empresarial">Empresarial</option>
-                  <option value="Obra">Obra</option>
                   <option value="Tecnologia">Tecnologia</option>
                 </select>
               </div>
@@ -474,22 +467,39 @@
                 </p>
               </div>
 
-              <!-- Campo 5: URL da Imagem (Opcional) -->
-              <div>
-                <label for="CampoImagem" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  Link da Imagem <span class="text-xs font-normal text-slate-400">(opcional)</span>
+              <!-- Campo 5: Imagem do serviço (arquivo local ou link) -->
+              <fieldset class="space-y-2">
+                <legend class="text-sm font-semibold text-slate-700 mb-1.5">
+                  Imagem do serviço <span class="text-xs font-normal text-slate-400">(opcional)</span>
+                </legend>
+
+                <!-- Principal: arquivo da galeria ou do computador -->
+                <label class="btn-tema w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-within:ring-4 focus-within:ring-teal-300">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  Escolher foto da galeria/PC
+                  <input type="file" id="CampoArquivoImagem" accept="image/*" class="sr-only" />
                 </label>
+                <p class="text-[11px] text-slate-400">Até 2 MB. A foto é reduzida para no máximo 800×800.</p>
+
+                <!-- Secundário: link da imagem -->
+                <label for="CampoImagem" class="block text-xs font-semibold text-slate-600">Ou cole o link da imagem</label>
                 <input
                   type="url"
                   id="CampoImagem"
                   name="CampoImagem"
+                  inputmode="url"
+                  autocomplete="off"
                   placeholder="https://exemplo.com/foto.jpg"
                   class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
-                <p class="text-[11px] text-slate-400 mt-1">
-                  Se ficar vazio ou o link falhar, o ícone padrão do app será exibido automaticamente.
-                </p>
-              </div>
+
+                <p id="aviso-imagem-servico" role="status" class="hidden text-xs text-slate-500"></p>
+                <div id="previa-servico" class="hidden text-center">
+                  <img id="previa-servico-img" alt="Pré-visualização da imagem" referrerpolicy="no-referrer" class="w-full h-36 rounded-xl mx-auto object-cover bg-tema-detalhe" />
+                  <button type="button" id="remover-imagem-servico" class="text-xs font-semibold text-rose-600 mt-1.5 px-2 py-1">Remover imagem</button>
+                </div>
+                <p class="text-[11px] text-slate-400">Sem imagem, ou se o link falhar, aparece a ilustração da categoria.</p>
+              </fieldset>
 
               <!-- Botões de Ação do Formulário -->
               <div class="pt-2 flex flex-col gap-2.5">
@@ -543,6 +553,7 @@
               id="perfil-foto"
               src="./assets/icon.svg"
               alt="Foto de perfil"
+              referrerpolicy="no-referrer"
               class="w-20 h-20 mx-auto rounded-full object-cover border-4 border-tema-detalhe bg-tema-detalhe shadow-sm mb-3"
             />
             <h2 id="perfil-nome" class="text-lg font-bold text-slate-800"></h2>
@@ -595,17 +606,38 @@
                 />
               </div>
 
-              <div>
-                <label for="PerfilFoto" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Link da Foto de Perfil
+              <fieldset class="space-y-2">
+                <legend class="text-sm font-semibold text-slate-700 mb-1.5">
+                  Foto de perfil <span class="text-xs font-normal text-slate-400">(opcional)</span>
+                </legend>
+
+                <!-- Principal: arquivo da galeria ou do computador -->
+                <label class="btn-tema w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-within:ring-4 focus-within:ring-teal-300">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  Escolher foto da galeria/PC
+                  <input type="file" id="PerfilArquivoFoto" accept="image/*" class="sr-only" />
                 </label>
+                <p class="text-[11px] text-slate-400">Até 2 MB. A foto é reduzida para no máximo 800×800.</p>
+
+                <!-- Secundário: link da imagem -->
+                <label for="PerfilFoto" class="block text-xs font-semibold text-slate-600">Ou cole o link da imagem</label>
                 <input
                   type="url"
                   id="PerfilFoto"
-                  placeholder="https://exemplo.com/minha-foto.jpg"
+                  name="PerfilFoto"
+                  inputmode="url"
+                  autocomplete="off"
+                  placeholder="https://exemplo.com/foto.jpg"
                   class="input-tema campo w-full rounded-xl px-3.5 py-2.5 text-sm"
                 />
-              </div>
+
+                <p id="aviso-foto-perfil" role="status" class="hidden text-xs text-slate-500"></p>
+                <div id="previa-perfil" class="hidden text-center">
+                  <img id="previa-perfil-img" alt="Pré-visualização da imagem" referrerpolicy="no-referrer" class="w-20 h-20 rounded-full mx-auto object-cover bg-tema-detalhe" />
+                  <button type="button" id="remover-foto-perfil" class="text-xs font-semibold text-rose-600 mt-1.5 px-2 py-1">Remover imagem</button>
+                </div>
+                <p class="text-[11px] text-slate-400">Sem foto, ou se o link falhar, aparece o logo do ZELO.</p>
+              </fieldset>
 
               <button
                 type="submit"
@@ -725,6 +757,7 @@
             id="detalhe-imagem"
             src="./assets/icon.svg"
             alt="Imagem do serviço"
+            referrerpolicy="no-referrer"
             class="w-full h-full object-cover"
           />
           <button

@@ -1,63 +1,71 @@
-# [Nome do Seu Aplicativo]
+# ZELO — Serviços & Conexão
 
-> **Template Base PWA — Curso de Desenvolvimento de Apps (IFAP)**  
-> Substitua os campos entre `[colchetes]` pelas informações reais do seu projeto antes de publicar e enviar para o registro no INPI.
+> **Conectando quem precisa de serviço com quem sabe fazer.**
+> Aplicativo PWA desenvolvido no Instituto Federal do Amapá (IFAP).
 
 ---
 
 ## 1. Descrição Funcional
 
-- **Problema Resolvido:** `[Descreva em 2 a 3 linhas qual problema do dia a dia o seu aplicativo ajuda a resolver.]`
-- **Público-Alvo:** `[Informe quem vai usar o aplicativo. Ex.: clientes de lanchonete local, alunos do IFAP, pequenos empreendedores, etc.]`
-- **Principais Funcionalidades:**
-  - Cadastro de contas, login local e tela de **Perfil** editável (`localStorage`);
-  - Listagem dinâmica de registros com busca em tempo real;
-  - Cadastro de novos itens com persistência local (`localStorage`);
-  - Visualização detalhada em modal e exclusão segura;
-  - Interface responsiva Mobile-First instalável na tela inicial do celular (PWA).
+**Problema resolvido:** quem precisa de um serviço costuma depender de indicações informais, sem comparar preços nem avaliações, e quem presta serviços tem pouca visibilidade. O ZELO reúne anúncios, agendamento e conversa em um só lugar.
 
-> **Conta de demonstração inclusa:** `aluno@ifap.edu.br` | Senha: `123456` *(autenticação local para fins didáticos e prototipagem)*.
+**Público-alvo:** pessoas e empresas que precisam contratar serviços, e profissionais autônomos e prestadores que querem divulgar o próprio trabalho.
+
+**Principais funcionalidades:**
+
+- Conta única com dois modos: **Cliente** (contratar) e **Prestador** (trabalhar);
+- Catálogo em 4 categorias: **Serviços Pessoais**, **Residencial**, **Empresarial** e **Tecnologia**;
+- Busca em tempo real e ordenação por menor preço ou melhor avaliação;
+- Publicação, edição, pausa e exclusão de anúncios pelo prestador;
+- Foto de perfil e de serviço por arquivo da galeria/PC (até 2 MB, reduzida para no máximo 800×800) ou por link, com imagem padrão caso o link falhe;
+- Agendamento com bloqueio de horários já reservados e acompanhamento do status do pedido;
+- Chat interno entre cliente e prestador;
+- Avaliação do serviço após a conclusão;
+- Bloqueio de contratação do próprio anúncio;
+- Interface Mobile-First, instalável na tela inicial do celular (PWA).
+
+**Contas de demonstração inclusas:**
+
+- Cliente: `aluno@ifap.edu.br` | Senha: `123456`
+- Prestador: `prestador@zelo.com` | Senha: `123456`
+
+> Versão Beta para fins didáticos: contas, anúncios, fotos, mensagens e agendamentos ficam salvos apenas no navegador do aparelho (`localStorage`). O chat não envia mensagens entre aparelhos diferentes, e os selos e avaliações iniciais são dados de demonstração.
 
 ---
 
 ## 2. Link do Aplicativo Online
 
-**Acesse o aplicativo funcionando:** `[Cole aqui a URL do seu GitHub Pages — ex.: https://seu-usuario.github.io/meu-app-ifap/]`
+https://seu-usuario.github.io/zelo-app/
 
 ---
 
 ## 3. Tecnologias Utilizadas
 
-- **HTML5** semântico (estrutura das telas, formulários e modal);
-- **CSS3 + Tailwind CSS** (estilização responsiva Mobile-First e variáveis globais de tema);
-- **JavaScript (ES6+)** puro (manipulação do DOM, CRUD completo e persistência em `localStorage`);
-- **PWA (Progressive Web App)** com `manifest.json` e Service Worker (`sw.js`) em estratégia *Network-First*.
+- **HTML5** semântico;
+- **CSS3 + Tailwind CSS** (layout responsivo Mobile-First e variáveis de tema);
+- **JavaScript (ES6+) Vanilla** (DOM, CRUD, `localStorage`, `FileReader` e `Canvas`);
+- **PWA** com `manifest.json` e Service Worker (`sw.js`) em estratégia *Network-First*.
 
 ---
 
 ## 4. Ficha Técnica para Registro no INPI (e-Software)
 
-Preencha esta tabela com os dados oficiais do projeto para compor o dossiê de **Registro de Programa de Computador no INPI**:
-
 | Campo | Informação |
 | :--- | :--- |
-| **Título do Programa** | `[Nome Oficial do Aplicativo]` |
-| **Linguagens de Programação** | `HTML5`, `CSS3`, `JavaScript` |
-| **Tipo de Programa** | `[Ex.: AP-01 — Aplicativo / Software de Gestão ou Catálogo Web Mobile]` |
-| **Campo de Aplicação** | `[Ex.: AD-01 — Administração / Comércio / Educação / Saúde / Serviços]` |
-| **Autores (Nome Completo)** | `[Nome Completo do(a) Aluno(a) 1]`, `[Nome Completo do(a) Aluno(a) 2]` |
-| **Turma / Instituição** | `Curso de Desenvolvimento de Apps — Instituto Federal do Amapá (IFAP)` |
-| **Titularidade** | `[Nome do Titular dos Direitos — Aluno(a) ou Instituição conforme orientação da coordenação]` |
-| **Data da Versão Final** | `[DD/MM/AAAA]` |
-| **Algoritmo de Hash** | `SHA-512` |
+| **Título do Programa** | ZELO |
+| **Linguagens de Programação** | HTML5, CSS3, JavaScript |
+| **Tipo de Programa** | AP-01 — Aplicativo / Software de Gestão / Catálogo Web Mobile |
+| **Campo de Aplicação** | AD-01 — Serviços / Comércio / Intermediação de Negócios |
+| **Autores** | Alisson Silva Pantoja, Renilson Victor Serique Filho |
+| **Turma / Instituição** | Curso de Desenvolvimento de Apps — Instituto Federal do Amapá (IFAP) |
+| **Titularidade** | Alisson Silva Pantoja e Renilson Victor Serique Filho |
+| **Data da Versão Final** | 28/11/2026 |
+| **Algoritmo de Hash** | SHA-512 |
 | **Resumo Digital (Hash SHA-512)** | `[Cole aqui o código hexadecimal SHA-512 gerado do arquivo .zip do código-fonte]` |
 
 ---
 
 ## 5. Como Executar Localmente
 
-Este projeto **não precisa de instalação nem build**:
-
-1. Baixe ou clone esta pasta no seu computador.
-2. Dê um duplo clique no arquivo `index.html` (ou abra com a extensão **Live Server**).
-3. Para testar a instalação como aplicativo no celular, publique no **GitHub Pages** seguindo o arquivo [GUIA_ALUNO_DEPLOY_INPI.md](./GUIA_ALUNO_DEPLOY_INPI.md).
+1. **No computador:** mantenha todos os arquivos na mesma estrutura de pastas e abra o `index.html` no navegador (é necessário acesso à internet para carregar o Tailwind CSS e os ícones).
+2. **Pelo GitHub Pages:** acesse https://seu-usuario.github.io/zelo-app/ no navegador e, no celular, use a opção "Adicionar à tela inicial" para instalar o aplicativo.
