@@ -12,7 +12,6 @@
 
 /* ==========================================================================
    BLOCO 1: CONFIGURAÇÃO E CHAVES DE MEMÓRIA
-   As três primeiras chaves foram mantidas para não perder dados já salvos.
    ========================================================================== */
 
 const CHAVE_STORAGE = 'ifap_app_lista_itens';

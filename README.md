@@ -35,7 +35,7 @@
 
 ## 2. Link do Aplicativo Online
 
-https://seu-usuario.github.io/zelo-app/
+https://atchiim.github.io/meu-app-zelo-ifap/
 
 ---
 
@@ -61,11 +61,11 @@ https://seu-usuario.github.io/zelo-app/
 | **Titularidade** | Alisson Silva Pantoja e Renilson Victor Serique Filho |
 | **Data da Versão Final** | 28/11/2026 |
 | **Algoritmo de Hash** | SHA-512 |
-| **Resumo Digital (Hash SHA-512)** | `[Cole aqui o código hexadecimal SHA-512 gerado do arquivo .zip do código-fonte]` |
+| **Resumo Digital (Hash SHA-512)** | `8E5AE51375A3F82C11853325DDF6424F0A893D0FF0BABFAB5354D55847996988BB6FF3BCF5B0FF19005752279F43865EB477F2B1A8FF2749F8BFF32632C14120` |
 
 ---
 
 ## 5. Como Executar Localmente
 
 1. **No computador:** mantenha todos os arquivos na mesma estrutura de pastas e abra o `index.html` no navegador (é necessário acesso à internet para carregar o Tailwind CSS e os ícones).
-2. **Pelo GitHub Pages:** acesse https://seu-usuario.github.io/zelo-app/ no navegador e, no celular, use a opção "Adicionar à tela inicial" para instalar o aplicativo.
+2. **Pelo GitHub Pages:** acesse https://atchiim.github.io/meu-app-zelo-ifap/ no navegador e, no celular, use a opção "Adicionar à tela inicial" para instalar o aplicativo.
